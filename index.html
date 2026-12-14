@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7bff'/%3E%3Cstop offset='1' stop-color='%234fd1ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23060607'/%3E%3Cpath d='M32 10l5 17 17 5-17 5-5 17-5-17-17-5 17-5z' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@300;400;500;600;800&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&family=Exo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#060607;
@@ -892,23 +892,139 @@
   html.quake main,html.quake header{animation:quake .7s}
   @keyframes quake{10%,50%,90%{transform:translate(-8px,3px) rotate(-.4deg)}30%,70%{transform:translate(8px,-3px) rotate(.4deg)}}
 
-  /* ================= ✦ СТИЛИ ИЗ ПАСХАЛОК ================= */
-  html.theme-flash body::after{content:"";position:fixed;inset:0;z-index:600;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--a2),transparent 70%);opacity:0;animation:tflash .9s ease-out}
-  @keyframes tflash{20%{opacity:.35}100%{opacity:0}}
-  html.t-retro h1,html.t-retro h2,html.t-retro h3,html.t-retro h4,html.t-retro .nav .logo span{font-family:ui-monospace,Consolas,monospace!important;font-style:normal!important;letter-spacing:-.02em}
-  html.t-retro h1 .name{background:none;-webkit-text-fill-color:#7dffa0;color:#7dffa0;text-shadow:0 0 18px rgba(125,255,160,.5)}
-  html.t-retro h2 .dim,html.t-retro .grad{-webkit-text-fill-color:#7dffa0;color:#7dffa0}
-  html.t-mono main,html.t-mono #space{filter:grayscale(1)}
-  html[data-theme]:not([data-theme="base"]) h2 .dim{color:var(--a3)}
-  html[data-theme]:not([data-theme="base"]) h1 .name{background:linear-gradient(180deg,#fff 30%,var(--a3) 125%);-webkit-background-clip:text;background-clip:text}
+
+  /* ================= ✦ СТИЛИ САЙТА ИЗ ПАСХАЛОК ================= */
+  .skin-reset{position:fixed;left:236px;bottom:22px;z-index:60;display:none;align-items:center;gap:6px;padding:10px 16px;border-radius:100px;cursor:pointer;
+    font:inherit;font-size:12px;color:var(--fg);background:rgba(10,10,13,.92);border:1px solid var(--line)}
+  .skin-reset.on{display:flex;animation:fadein .6s var(--ease)}
+  @media(max-width:640px){.skin-reset{left:auto;right:12px;bottom:12px}}
   .ep-themes{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
   .ep-th-t{width:100%;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
   .ep-th{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:100px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12px;cursor:pointer;transition:.3s}
   .ep-th i{width:18px;height:18px;border-radius:50%;flex:none}
-  .ep-th:hover{border-color:rgba(255,255,255,.3)}
-  .ep-th.cur{border-color:var(--a3);box-shadow:0 0 0 1px var(--a3)}
-  .ep-th[disabled]{opacity:.35;cursor:default}
-  .ep-th[disabled] i{filter:grayscale(1) brightness(.5)}
+  .ep-th.cur{box-shadow:0 0 0 1px var(--a3);border-color:var(--a3)}
+  .ep-th[disabled]{opacity:.35;cursor:default}.ep-th[disabled] i{filter:grayscale(1) brightness(.5)}
+  html.skin-flash body::after{content:"";position:fixed;inset:0;z-index:600;pointer-events:none;background:var(--a2);opacity:0;animation:tflash .7s ease-out}
+  @keyframes tflash{20%{opacity:.3}100%{opacity:0}}
+
+  /* ---- анимации перехода между стилями ---- */
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-group(root){animation-duration:.9s}
+  html[data-tr="circle"]::view-transition-new(root){animation:trCircle .9s cubic-bezier(.7,0,.2,1)}
+  @keyframes trCircle{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(150% at 50% 50%)}}
+  html[data-tr="scan"]::view-transition-new(root){animation:trScan .8s steps(16)}
+  @keyframes trScan{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+  html[data-tr="scan"]::view-transition-old(root){animation:trGlitch .8s steps(8)}
+  @keyframes trGlitch{25%{transform:translate(-6px,2px);filter:hue-rotate(90deg)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,1px);filter:hue-rotate(-90deg)}}
+  html[data-tr="pixel"]::view-transition-new(root){animation:trCircle .9s steps(7)}
+  html[data-tr="page"]::view-transition-new(root){animation:trPage 1s cubic-bezier(.6,0,.2,1)}
+  @keyframes trPage{from{clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%)}}
+  html[data-tr="blinds"]::view-transition-new(root){animation:trBlinds .6s steps(5)}
+  @keyframes trBlinds{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  html[data-tr="disco"]::view-transition-new(root){animation:trCircle 1s cubic-bezier(.7,0,.2,1),trHue 1s}
+  @keyframes trHue{from{filter:hue-rotate(180deg) saturate(2)}to{filter:none}}
+  html[data-tr="hud"]::view-transition-new(root){animation:trHud .8s cubic-bezier(.7,0,.2,1)}
+  @keyframes trHud{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}
+  html[data-tr="fade"]::view-transition-old(root){animation:trOut .5s forwards}
+  html[data-tr="fade"]::view-transition-new(root){animation:trIn .7s .35s both}
+  @keyframes trOut{to{opacity:0;filter:brightness(0)}}
+  @keyframes trIn{from{opacity:0}}
+
+  /* ---- ХАКЕРСКИЙ ТЕРМИНАЛ ---- */
+  html.sk-hacker{--bg:#020603;--fg:#b6ffc6;--muted:#5fbf78;--dim:#2f6b3f;--line:rgba(125,255,160,.2);--a1:#7dffa0;--a2:#3ddc97;--a3:#7dffa0;--serif:'JetBrains Mono',monospace}
+  html.sk-hacker body{font-family:'JetBrains Mono',monospace;color:var(--fg)}
+  html.sk-hacker h1,html.sk-hacker h2,html.sk-hacker h3,html.sk-hacker h4,html.sk-hacker .display,html.sk-hacker .nav .logo span{font-family:'JetBrains Mono',monospace!important;font-style:normal!important;letter-spacing:-.03em;font-weight:700}
+  html.sk-hacker h1{font-size:clamp(40px,7vw,110px)}
+  html.sk-hacker h1 .name{background:none;-webkit-text-fill-color:#7dffa0;color:#7dffa0;text-shadow:0 0 22px rgba(125,255,160,.55)}
+  html.sk-hacker h1 .name::after{content:"█";-webkit-text-fill-color:#7dffa0;animation:caret 1s steps(1) infinite;margin-left:.08em}
+  @keyframes caret{50%{opacity:0}}
+  html.sk-hacker h2,html.sk-hacker h2 .dim,html.sk-hacker .grad{-webkit-text-fill-color:currentColor;color:#7dffa0;background:none;text-shadow:0 0 14px rgba(125,255,160,.35)}
+  html.sk-hacker .sec-label::before,html.sk-hacker .sec-head .sec-label::before{content:"> ";font-family:inherit;font-style:normal;background:none;width:auto;height:auto;color:#7dffa0}
+  html.sk-hacker :is(.btn,.glass,.c-panel,.c-sky,.proj,.cta-card,.nav,.eggs-badge,.skin-reset,.socials a,.socials button,.filters button,.c-dots button,.lang,.snd,.eyebrow,.toast,.tk-box,.eggs-panel,.mock){border-radius:0!important}
+  html.sk-hacker :is(.glass,.c-panel,.c-sky,.cta-card,.proj,.nav,.eggs-badge,.eggs-panel,.toast){background:rgba(0,18,6,.85)!important;border:1px solid rgba(125,255,160,.35)!important;box-shadow:0 0 24px rgba(125,255,160,.08)!important}
+  html.sk-hacker .btn.primary,html.sk-hacker .nav .cta{background:#7dffa0!important;color:#001a08!important;box-shadow:0 0 22px rgba(125,255,160,.4)}
+  html.sk-hacker .btn.ghost{border-color:#7dffa0;color:#7dffa0}
+  html.sk-hacker .btn::before{content:"[";margin-right:4px}html.sk-hacker .btn::after{content:"]"!important;position:static!important;background:none!important;transform:none!important;margin-left:4px}
+  html.sk-hacker body::before{content:"";position:fixed;inset:0;z-index:590;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+  html.sk-hacker .cur{background:#7dffa0;box-shadow:0 0 12px #7dffa0}
+  html.sk-hacker .proj .media,html.sk-hacker .proj .bgm{filter:sepia(1) hue-rotate(70deg) saturate(2.5) brightness(.8)}
+
+  /* ---- АРКАДА ---- */
+  html.sk-arcade{--bg:#0d0221;--fg:#ffffff;--muted:#b9a8ff;--dim:#7a6ab8;--line:rgba(0,240,255,.35);--a1:#ff2bd6;--a2:#00f0ff;--a3:#ffe600;--serif:'Press Start 2P',monospace}
+  html.sk-arcade h1,html.sk-arcade h2,html.sk-arcade h3,html.sk-arcade h4,html.sk-arcade .nav .logo span,html.sk-arcade .sec-head .sec-label::before{font-family:'Press Start 2P',monospace!important;font-style:normal!important;letter-spacing:0;font-weight:400}
+  html.sk-arcade h1{font-size:clamp(26px,4.6vw,70px);line-height:1.35}
+  html.sk-arcade h2{font-size:clamp(20px,3.2vw,44px);line-height:1.4}
+  html.sk-arcade :is(h3,h4){font-size:clamp(14px,1.6vw,22px)!important;line-height:1.5}
+  html.sk-arcade .proj h3{font-size:clamp(18px,2.4vw,34px)!important}
+  html.sk-arcade .nav .logo span{font-size:10px}
+  html.sk-arcade h1 .name{background:none;-webkit-text-fill-color:#ffe600;color:#ffe600;text-shadow:4px 4px 0 #ff2bd6,8px 8px 0 #00f0ff}
+  html.sk-arcade h2 .dim,html.sk-arcade .grad{-webkit-text-fill-color:#00f0ff;color:#00f0ff;background:none}
+  html.sk-arcade :is(.btn,.glass,.c-panel,.c-sky,.proj,.cta-card,.nav,.eggs-badge,.skin-reset,.socials a,.socials button,.filters button,.c-dots button,.lang,.snd,.eyebrow,.toast,.eggs-panel){border-radius:0!important}
+  html.sk-arcade :is(.glass,.c-panel,.c-sky,.cta-card,.proj){border:3px solid #00f0ff!important;box-shadow:8px 8px 0 #ff2bd6!important;background:rgba(13,2,33,.88)!important}
+  html.sk-arcade .btn{border:3px solid #fff!important;box-shadow:5px 5px 0 #ff2bd6;font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:0}
+  html.sk-arcade .btn.primary{background:#ffe600!important;color:#0d0221!important}
+  html.sk-arcade .nav{background:#0d0221!important;border:3px solid #00f0ff!important}
+
+  /* ---- ДИСКО ---- */
+  html.sk-disco{--bg:#12001f;--fg:#fff3ff;--muted:#d7a6f0;--dim:#8f5fb0;--line:rgba(255,60,172,.3);--a1:#ff3cac;--a2:#2b86c5;--a3:#ff3cac}
+  html.sk-disco h1,html.sk-disco h2,html.sk-disco h3,html.sk-disco h4{font-family:'Inter Tight',sans-serif!important;font-weight:800!important;font-style:normal!important;letter-spacing:-.05em;text-transform:uppercase}
+  html.sk-disco h1{font-size:clamp(44px,8vw,130px)}
+  html.sk-disco :is(h1 .name,h2 .dim,.grad){background:linear-gradient(90deg,#ff3cac,#ffb86b,#2b86c5,#784ba0,#ff3cac);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:discoTxt 3s linear infinite}
+  @keyframes discoTxt{to{background-position:-300% 0}}
+  html.sk-disco :is(.glass,.c-panel,.c-sky,.cta-card,.proj){border-radius:40px!important;border:1px solid rgba(255,60,172,.5)!important;box-shadow:0 0 40px rgba(255,60,172,.25),inset 0 0 40px rgba(43,134,197,.12)!important}
+  html.sk-disco .btn.primary,html.sk-disco .nav .cta{background:linear-gradient(90deg,#ff3cac,#784ba0,#2b86c5)!important;color:#fff!important}
+
+  /* ---- ГАЗЕТА (светлый стиль) ---- */
+  html.sk-paper{--bg:#efe6d2;--fg:#2a2118;--muted:#5e5040;--dim:#8f7f66;--line:rgba(42,33,24,.22);--a1:#8a3b2a;--a2:#2a4a6b;--a3:#8a3b2a}
+  html.sk-paper body{color:var(--fg);background:#efe6d2}
+  html.sk-paper :is(h1,h2,h3,h4){font-family:'Cormorant Garamond',serif!important;font-style:normal!important;font-weight:600!important;color:#2a2118}
+  html.sk-paper h1 .name{background:none;-webkit-text-fill-color:#2a2118;color:#2a2118;font-style:italic}
+  html.sk-paper :is(h2 .dim,.grad){-webkit-text-fill-color:#8a3b2a;color:#8a3b2a;background:none;font-style:italic}
+  html.sk-paper :is(.glass,.c-panel,.c-sky,.cta-card,.proj,.nav,.eggs-badge,.skin-reset,.eggs-panel,.toast,.term,.tk-box){background:#f6efdf!important;border:1px solid rgba(42,33,24,.3)!important;box-shadow:0 2px 0 rgba(42,33,24,.12)!important;border-radius:3px!important;color:#2a2118}
+  html.sk-paper .c-sky{background:#1c1712!important}
+  html.sk-paper :is(.btn.primary,.nav .cta){background:#2a2118!important;color:#efe6d2!important;border-radius:2px!important}
+  html.sk-paper .btn.ghost{border-color:#2a2118!important;color:#2a2118!important;border-radius:2px!important}
+  html.sk-paper :is(.vignette,.cur,.trail){display:none}html.sk-paper,html.sk-paper *{cursor:auto!important}html.sk-paper :is(a,button){cursor:pointer!important}
+  html.sk-paper :is(.nav a.l,.mail,.socials a,.c-fact h3,.c-fact p,.rev p,.tl p,.svc p,.proj p,.sec-head p,.lead){color:#3a2f24!important}
+  html.sk-paper section::before{background:linear-gradient(90deg,transparent,rgba(42,33,24,.35),transparent)}
+  html.sk-paper .marquee span{color:#2a2118}
+  html.sk-paper .eyebrow{background:#f6efdf!important;color:#3a2f24!important;border-color:rgba(42,33,24,.3)!important}
+  html.sk-paper .eyebrow b{background:#2a2118;color:#efe6d2}
+  html.sk-brutal .eyebrow b{background:#111;color:#fff}
+
+  /* ---- БРУТАЛИЗМ (светлый стиль) ---- */
+  html.sk-brutal{--bg:#f4f1ea;--fg:#111;--muted:#333;--dim:#555;--line:#111;--a1:#ff3b00;--a2:#0033ff;--a3:#ff3b00}
+  html.sk-brutal body{color:#111;background:#f4f1ea}
+  html.sk-brutal :is(h1,h2,h3,h4){font-family:'Inter Tight',sans-serif!important;font-weight:800!important;font-style:normal!important;text-transform:uppercase;letter-spacing:-.05em;color:#111}
+  html.sk-brutal h1 .name{background:#ffe600;-webkit-text-fill-color:#111;color:#111;padding:0 .12em;box-shadow:8px 8px 0 #111}
+  html.sk-brutal :is(h2 .dim,.grad){-webkit-text-fill-color:#ff3b00;color:#ff3b00;background:none}
+  html.sk-brutal :is(.glass,.c-panel,.cta-card,.proj,.nav,.eggs-badge,.skin-reset,.eggs-panel,.toast,.tk-box,.term){background:#fff!important;border:3px solid #111!important;border-radius:0!important;box-shadow:8px 8px 0 #111!important;color:#111}
+  html.sk-brutal .c-sky{border:3px solid #111!important;border-radius:0!important;background:#111!important}
+  html.sk-brutal :is(.btn,.nav .cta,.lang,.snd,.socials a,.socials button,.filters button,.c-dots button,.eyebrow){border-radius:0!important;border:3px solid #111!important;color:#111!important;background:#fff!important;box-shadow:4px 4px 0 #111}
+  html.sk-brutal :is(.btn.primary,.nav .cta){background:#ff3b00!important;color:#fff!important}
+  html.sk-brutal :is(.vignette,.cur,.trail){display:none}html.sk-brutal,html.sk-brutal *{cursor:auto!important}html.sk-brutal :is(a,button){cursor:pointer!important}
+  html.sk-brutal :is(.nav a.l,.mail,.c-fact h3,.c-fact p,.tl p,.svc p,.proj p,.sec-head p,.lead,.marquee span){color:#111!important}
+
+  /* ---- КОСМИЧЕСКИЙ HUD ---- */
+  html.sk-hud{--bg:#01060d;--fg:#d9fbff;--muted:#6fb7c4;--dim:#3a7480;--line:rgba(0,229,255,.3);--a1:#00e5ff;--a2:#00e5ff;--a3:#ffb000}
+  html.sk-hud :is(h1,h2,h3,h4,.nav .logo span){font-family:'Exo 2',sans-serif!important;font-style:normal!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.04em}
+  html.sk-hud h1{font-size:clamp(40px,7vw,110px)}
+  html.sk-hud h1 .name{background:none;-webkit-text-fill-color:#e6fbff;color:#e6fbff;text-shadow:0 0 24px rgba(0,229,255,.7)}
+  html.sk-hud :is(h2 .dim,.grad){-webkit-text-fill-color:#ffb000;color:#ffb000;background:none}
+  html.sk-hud :is(.glass,.c-panel,.c-sky,.cta-card,.proj,.btn,.nav .cta){border-radius:0!important;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+  html.sk-hud :is(.glass,.c-panel,.c-sky,.cta-card,.proj){background:rgba(0,24,34,.6)!important;border:1px solid rgba(0,229,255,.45)!important}
+  html.sk-hud .btn.primary,html.sk-hud .nav .cta{background:#00e5ff!important;color:#001017!important}
+  html.sk-hud body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,229,255,.05) 0 1px,transparent 1px 60px),repeating-linear-gradient(90deg,rgba(0,229,255,.05) 0 1px,transparent 1px 60px)}
+
+  /* ---- НУАР ---- */
+  html.sk-noir{--fg:#eeeeee;--muted:#9a9a9a;--dim:#5a5a5a;--line:rgba(255,255,255,.14);--a1:#cfcfcf;--a2:#ffffff;--a3:#ffffff}
+  html.sk-noir :is(h1 .name,h2 .dim,.grad){background:none;-webkit-text-fill-color:#f2f2f2;color:#f2f2f2}
+  html.sk-noir :is(img,.proj .media,.proj .bgm,.av){filter:grayscale(1) contrast(1.2)}
+  html.sk-noir .vignette{background:radial-gradient(ellipse 100% 80% at 50% 45%,transparent 35%,rgba(0,0,0,.85))}
+  html.sk-noir body::before{content:"";position:fixed;inset:0;z-index:590;pointer-events:none;opacity:.09;animation:flick .25s steps(2) infinite;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  @keyframes flick{50%{opacity:.05;transform:translate(1px,-1px)}}
 
   @media (prefers-reduced-motion:reduce){h2.rv{clip-path:none;transform:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.fade,h1 .w{opacity:1;transform:none;filter:none}}
@@ -920,6 +1036,7 @@
 <div class="vignette"></div>
 <div class="space-hint" id="spaceHint">✦ Зажмите мышь — прыжок в гиперпространство</div>
 <div class="grain"></div>
+<button class="skin-reset" id="skinReset">↺ <span>Обычный стиль</span></button>
 <button class="eggs-badge" id="eggsBadge" aria-label="Найденные отсылки"><span class="st">✦</span><b id="eggsBN">0</b><span>/ <span id="eggsBT">14</span></span><span class="lb">отсылок</span></button>
 <div class="eggs-panel" id="eggsPanel" role="dialog" aria-label="Найденные отсылки">
   <div class="ep-head"><h4>Найденные отсылки</h4><span id="epCount">0 / 14</span></div>
@@ -1232,7 +1349,7 @@ const EN = {
   "Анимации":"Animations",
   "Написать в Telegram":"Message on Telegram","отсылок":"references","✦ Генеративное искусство":"✦ Generative art","Хаос, в котором":"Chaos in which","рождается форма":"form is born",
   "Ведите курсором — узор следует за вами · клик — новая композиция":"Move the cursor and the pattern follows · click for a new composition","Композиция":"Composition",
-  "Абстракция":"Abstraction","Художник":"Artist","DVD-заставка":"DVD screensaver","три буквы со старых дисков":"three letters from old discs","Вверх ногами":"Upside down",
+  "Абстракция":"Abstraction","Художник":"Artist","Обычный стиль":"Classic style","DVD-заставка":"DVD screensaver","три буквы со старых дисков":"three letters from old discs","Вверх ногами":"Upside down",
   "переверни мир (по-английски)":"flip the world","Вечеринка":"Party","позови всех на тусовку (по-английски)":"invite everyone to a party","НЛО":"UFO",
   "неопознанный летающий объект (по-английски)":"unidentified flying object (abbr.)","Комета":"Comet","двойной клик по пустому небу":"double-click on empty sky",
   "Землетрясение":"Earthquake","как следует потряси мышью":"shake the mouse hard","Край вселенной":"Edge of the universe","долистай до самого конца":"scroll to the very end",
@@ -1577,7 +1694,7 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
   const LOW=matchMedia('(hover:none)').matches||(navigator.hardwareConcurrency||8)<=4,Q=LOW?.6:1;
   const D=LOW?.75:1;   // фон мягкий — высокое разрешение ему не нужно
   const GOLD=[243,217,140],LAV=[169,156,240],ICE=[166,217,234],IVORY=[239,233,223],PAL=[GOLD,LAV,ICE,IVORY];
-  let TPAL=null;   // целевая палитра темы — текущие цвета плавно к ней перетекают
+  let TPAL=null,BGC='#060607',BGRGB='6,6,7',COMP='lighter';   // целевая палитра темы — текущие цвета плавно к ней перетекают
   let W,H,t=0,mx=-1e4,my=-1e4,smx=-1e4,smy=-1e4,st=0,stT=0;
   function size(){W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0)}
   size();let lw=innerWidth,lh=innerHeight;
@@ -1789,9 +1906,9 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
   const waveY=(px,y,on)=>on?y+Math.sin(px*.011+t*.0016)*10+Math.sin(px*.0037-t*.0011)*16:y;
   function seam(y,boost){
     x.globalCompositeOperation='source-over';x.globalAlpha=1;
-    const g=x.createLinearGradient(0,y-80,0,y+80);g.addColorStop(0,'rgba(6,6,7,0)');g.addColorStop(.5,'rgba(6,6,7,.65)');g.addColorStop(1,'rgba(6,6,7,0)');
+    const g=x.createLinearGradient(0,y-80,0,y+80);g.addColorStop(0,`rgba(${BGRGB},0)`);g.addColorStop(.5,`rgba(${BGRGB},.65)`);g.addColorStop(1,`rgba(${BGRGB},0)`);
     x.fillStyle=g;x.fillRect(0,y-80,W,160);
-    x.globalCompositeOperation='lighter';
+    x.globalCompositeOperation=COMP;
     const pth=new Path2D();pth.moveTo(-20,waveY(-20,y,1));for(let px=0;px<=W+20;px+=14)pth.lineTo(px,waveY(px,y,1));
     const lg=x.createLinearGradient(0,0,W,0),sh=(t*.00008)%1;
     lg.addColorStop(0,rgb(LAV,1));lg.addColorStop(Math.max(.01,Math.min(.99,sh)),rgb(GOLD,1));lg.addColorStop(1,rgb(ICE,1));x.strokeStyle=lg;
@@ -1803,7 +1920,7 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
     x.globalAlpha=1;
   }   // MIX — доли разделов на экране: фон смешивается по прокрутке
   window.SPACE={warp:()=>{}};
-  window.SILK={palette:p=>{TPAL=p},mix:m=>{MIX=m},regions:r=>{REG=r},pal:id=>{if(STY[id]&&target!==id){target=id;O.id=id;setTimeout(boxes,60);setTimeout(boxes,1700)}},
+  window.SILK={skin:o=>{TPAL=o.pal;BGC=o.bg;BGRGB=o.bgrgb;COMP=o.light?'source-over':'lighter'},palette:p=>{TPAL=p},mix:m=>{MIX=m},regions:r=>{REG=r},pal:id=>{if(STY[id]&&target!==id){target=id;O.id=id;setTimeout(boxes,60);setTimeout(boxes,1700)}},
     bench:()=>{const r={};for(const k in STY){const t0=performance.now();for(let i=0;i<10;i++)STY[k](1);r[k]=+((performance.now()-t0)/10).toFixed(2)}return r},
     shuffle:n=>{MD.n=[6,8,5,12,7,9,10][n%7];MD.sp=(Math.random()<.5?-1:1)*(.6+Math.random()*1.4)}};
   let last=performance.now();
@@ -1814,7 +1931,7 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
     t+=dt;const fade=1-Math.exp(-dt/220),ease=1-Math.exp(-dt/120);
     if(TPAL){const kc=1-Math.exp(-dt/450);for(let i=0;i<4;i++)for(let j=0;j<3;j++)PAL[i][j]+=(TPAL[i][j]-PAL[i][j])*kc}
     smx+=(mx-smx)*ease;smy+=(my-smy)*ease;st+=(stT-st)*fade;
-    x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='#060607';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+    x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle=BGC;x.fillRect(0,0,W,H);x.globalCompositeOperation=COMP;
     const sy=scrollY;svel+=((sy-lastSY)/Math.max(dt,1)*16-svel)*(1-Math.exp(-dt/140));lastSY=sy;
     if(REG){
       // каждый раздел рисует свой фон только в своей полосе экрана; граница — волнистая и живая
@@ -1924,7 +2041,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('#eggsPanel').classList.rem
 eggCount();
 function egg(id,msg){if(!found.has(id)){found.add(id);try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}eggCount();
     const b=$('#eggsBadge');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
-    if(typeof unlockTheme==='function')unlockTheme(id)}
+    if(typeof unlockSkin==='function')unlockSkin(id)}
   const n=[...found].filter(x=>EGGS.includes(x)).length;showToast(msg,`${n} / ${EGGS.length}`);
   if(n===EGGS.length&&!found.has('all')){found.add('all');try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}
     setTimeout(()=>{mission('Все пасхалки найдены','настоящий исследователь');starShower(60)},3800)}}
@@ -2227,42 +2344,46 @@ new IntersectionObserver(es=>{if(es[0].isIntersecting)egg('end',L('Ты дошё
 // копирование текста
 document.addEventListener('copy',e=>{if(e.target.closest?.('input,textarea'))return;setTimeout(()=>egg('copy',L('Копируешь? Лучше напиши мне 😉','Copying? Better just message me 😉')),50)});
 
-/* ======================= ✦ СТИЛИ, КОТОРЫЕ ОТКРЫВАЮТ ПАСХАЛКИ =======================
-   Каждая найденная пасхалка на 12 секунд перекрашивает весь сайт в свой стиль и открывает его навсегда:
-   в панели «Найденные отсылки» можно выбрать любой открытый стиль. */
-const THEMES=[
-  {id:'base',   ru:'Классика',   en:'Classic',   a:['#a99cf0','#a6d9ea','#d8bf94'],bg:[[243,217,140],[169,156,240],[166,217,234],[239,233,223]]},
-  {id:'neon',   ru:'Неон',       en:'Neon',      a:['#ff4fd8','#3ff0ff','#b6ff3f'],bg:[[255,79,216],[63,240,255],[182,255,63],[240,220,255]]},
-  {id:'sunset', ru:'Закат',      en:'Sunset',    a:['#ff7a59','#ffb86b','#ff4f81'],bg:[[255,150,90],[255,90,130],[255,200,120],[255,230,210]]},
-  {id:'emerald',ru:'Изумруд',    en:'Emerald',   a:['#3ddc97','#9be7c4','#d6f5a3'],bg:[[61,220,151],[155,231,196],[214,245,163],[225,255,240]]},
-  {id:'ruby',   ru:'Рубин',      en:'Ruby',      a:['#ff4060','#ff8fa3','#ffc2a0'],bg:[[255,64,96],[255,143,163],[255,194,160],[255,225,230]]},
-  {id:'ocean',  ru:'Океан',      en:'Ocean',     a:['#4f8cff','#4fd1ff','#a6f0ff'],bg:[[79,140,255],[79,209,255],[166,240,255],[220,240,255]]},
-  {id:'retro',  ru:'Терминал',   en:'Terminal',  a:['#7dffa0','#3ddc97','#c8ffd6'],bg:[[125,255,160],[61,220,151],[200,255,214],[180,255,200]],cls:'t-retro'},
-  {id:'mono',   ru:'Монохром',   en:'Monochrome',a:['#bdbdbd','#e8e8e8','#ffffff'],bg:[[220,220,220],[160,160,160],[255,255,255],[200,200,200]],cls:'t-mono'},
-  {id:'candy',  ru:'Сахарная вата',en:'Candy',   a:['#ff9ad5','#9ad5ff','#fff59a'],bg:[[255,154,213],[154,213,255],[255,245,154],[255,230,245]]},
-  {id:'cosmos', ru:'Глубокий космос',en:'Deep space',a:['#7b5cff','#2b8cff','#ff5cf0'],bg:[[123,92,255],[43,140,255],[255,92,240],[200,190,255]]},
-];
-let themeSaved=(()=>{try{return localStorage.getItem('theme')||'base'}catch(e){return 'base'}})(),themeTimer=null;
-const themesOpen=()=>{try{return JSON.parse(localStorage.getItem('themes')||'["base"]')}catch(e){return['base']}};
-function applyTheme(id){const th=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement;
-  r.style.setProperty('--a1',th.a[0]);r.style.setProperty('--a2',th.a[1]);r.style.setProperty('--a3',th.a[2]);
-  THEMES.forEach(x=>x.cls&&r.classList.remove(x.cls));if(th.cls)r.classList.add(th.cls);
-  r.dataset.theme=th.id;window.SILK&&SILK.palette&&SILK.palette(th.bg.map(c=>c.slice()))}
-function themeForEgg(id){const i=EGGS.indexOf(id);return THEMES[1+(i<0?0:i)%(THEMES.length-1)]}
-function unlockTheme(id){const th=themeForEgg(id),open=themesOpen();
-  if(!open.includes(th.id)){open.push(th.id);try{localStorage.setItem('themes',JSON.stringify(open))}catch(e){}}
-  applyTheme(th.id);document.documentElement.classList.add('theme-flash');setTimeout(()=>document.documentElement.classList.remove('theme-flash'),900);
-  clearTimeout(themeTimer);themeTimer=setTimeout(()=>applyTheme(themeSaved),12000);
-  setTimeout(()=>showToast(L('Сайт сменил стиль: «'+th.ru+'». Он открыт в панели отсылок','The site switched to “'+th.en+'”. It is now unlocked in the references panel'),'✦'),3800);
-  renderThemes()}
-function renderThemes(){const box=$('#epThemes');if(!box)return;const open=themesOpen();
-  box.innerHTML=`<div class="ep-th-t">${L('Открытые стили сайта','Unlocked site styles')}</div>`+THEMES.map(th=>{const on=open.includes(th.id);
-    return `<button class="ep-th${th.id===themeSaved?' cur':''}" ${on?'':'disabled'} data-th="${th.id}" title="${on?(L(th.ru,th.en)):L('Найди пасхалку, чтобы открыть','Find an easter egg to unlock')}">
-      <i style="background:linear-gradient(135deg,${th.a[0]},${th.a[1]},${th.a[2]})"></i><span>${on?L(th.ru,th.en):'???'}</span></button>`}).join('');
-  box.querySelectorAll('.ep-th:not([disabled])').forEach(b=>b.onclick=e=>{e.stopPropagation();themeSaved=b.dataset.th;try{localStorage.setItem('theme',themeSaved)}catch(_){}
-    clearTimeout(themeTimer);applyTheme(themeSaved);renderThemes()})}
-applyTheme(themeSaved);renderThemes();
-$('#lang').addEventListener('click',()=>setTimeout(renderThemes,60));
+/* ======================= ✦ СТИЛИ САЙТА, КОТОРЫЕ ВКЛЮЧАЮТ ПАСХАЛКИ =======================
+   Пасхалка полностью меняет стиль сайта: шрифты, формы, цвета, фон, эффекты.
+   1337 / sudo / matrix → хакерский терминал · konami / gta / hesoyam / dvd / игра → аркада
+   party / house / музыка → диско · 42 / копипаста / абстракция → газета · flip / бочка / землетрясение → брутализм
+   НЛО / Хьюстон / комета / билет / восьмое чудо → космический HUD · печать / вкладка / терпение / край → нуар.
+   Смена стиля — с анимацией перехода. Выбранный стиль запоминается; вернуть обычный — кнопкой «↺ Обычный стиль». */
+const SKINS={
+  classic:{ru:'Классика',en:'Classic',tr:'circle',sw:['#d8bf94','#a99cf0','#a6d9ea'],bg:'#060607',bgrgb:'6,6,7',pal:[[243,217,140],[169,156,240],[166,217,234],[239,233,223]]},
+  hacker: {ru:'Хакерский терминал',en:'Hacker terminal',tr:'scan',sw:['#7dffa0','#3ddc97','#0a1f10'],bg:'#020603',bgrgb:'2,6,3',pal:[[125,255,160],[61,220,151],[160,255,190],[90,200,120]]},
+  arcade: {ru:'Аркада',en:'Arcade',tr:'pixel',sw:['#ff2bd6','#00f0ff','#ffe600'],bg:'#0d0221',bgrgb:'13,2,33',pal:[[255,43,214],[0,240,255],[255,230,0],[255,255,255]]},
+  disco:  {ru:'Диско',en:'Disco',tr:'disco',sw:['#ff3cac','#784ba0','#2b86c5'],bg:'#12001f',bgrgb:'18,0,31',pal:[[255,60,172],[120,75,160],[43,134,197],[255,200,240]]},
+  paper:  {ru:'Газета',en:'Newspaper',tr:'page',sw:['#efe6d2','#2a2118','#8a3b2a'],bg:'#efe6d2',bgrgb:'239,230,210',light:1,pal:[[60,45,30],[138,59,42],[42,74,107],[110,95,80]]},
+  brutal: {ru:'Брутализм',en:'Brutalism',tr:'blinds',sw:['#f4f1ea','#111111','#ff3b00'],bg:'#f4f1ea',bgrgb:'244,241,234',light:1,pal:[[17,17,17],[255,59,0],[0,51,255],[80,80,80]]},
+  hud:    {ru:'Космический HUD',en:'Space HUD',tr:'hud',sw:['#00e5ff','#ffb000','#01060d'],bg:'#01060d',bgrgb:'1,6,13',pal:[[0,229,255],[255,176,0],[120,240,255],[200,250,255]]},
+  noir:   {ru:'Нуар',en:'Noir',tr:'fade',sw:['#ffffff','#777777','#111111'],bg:'#050505',bgrgb:'5,5,5',pal:[[235,235,235],[150,150,150],[200,200,200],[255,255,255]]},
+};
+const EGG_SKIN={konami:'arcade',hesoyam:'arcade',gta:'arcade',answer:'paper',matrix:'hacker',barrel:'brutal',house:'disco',sudo:'hacker',loru:'hud',seal:'noir',
+  glitch:'hacker',wonder:'hud',tab:'noir',idle:'noir',terminal:'hacker',game:'arcade',music:'disco',ticket:'hud',art:'paper',dvd:'arcade',flip:'brutal',
+  party:'disco',ufo:'hud',comet:'hud',shake:'brutal',end:'noir',vova:'paper',houston:'hud',leet:'hacker',copy:'paper'};
+const skinsOpen=()=>{try{return JSON.parse(localStorage.getItem('skins')||'["classic"]')}catch(e){return['classic']}};
+let skinCur=(()=>{try{const v=localStorage.getItem('skin');return SKINS[v]?v:'classic'}catch(e){return 'classic'}})();
+function applySkin(id){const sk=SKINS[id]||SKINS.classic,r=document.documentElement;
+  Object.keys(SKINS).forEach(k=>r.classList.remove('sk-'+k));if(id!=='classic')r.classList.add('sk-'+id);
+  r.dataset.skin=id;window.SILK&&SILK.skin&&SILK.skin(sk);$('#skinReset').classList.toggle('on',id!=='classic')}
+function switchSkin(id,save=true){if(!SKINS[id])id='classic';if(save){skinCur=id;try{localStorage.setItem('skin',id)}catch(e){}}
+  const r=document.documentElement;if(r.dataset.skin===id){renderSkins();return}
+  r.dataset.tr=SKINS[id].tr;
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(()=>applySkin(id));
+  else{r.classList.add('skin-flash');setTimeout(()=>r.classList.remove('skin-flash'),700);applySkin(id)}
+  renderSkins()}
+function unlockSkin(eggId){const id=EGG_SKIN[eggId];if(!id)return;const open=skinsOpen();
+  if(!open.includes(id)){open.push(id);try{localStorage.setItem('skins',JSON.stringify(open))}catch(e){}}
+  switchSkin(id);setTimeout(()=>showToast(L('Новый стиль сайта: «'+SKINS[id].ru+'». Вернуть обычный — кнопкой ↺ внизу','New site style: “'+SKINS[id].en+'”. Use ↺ below to go back'),'✦'),3800)}
+function renderSkins(){const box=$('#epThemes');if(!box)return;const open=skinsOpen();
+  box.innerHTML=`<div class="ep-th-t">${L('Стили сайта из пасхалок','Site styles from easter eggs')}</div>`+Object.entries(SKINS).map(([id,sk])=>{const on=open.includes(id);
+    return `<button class="ep-th${id===skinCur?' cur':''}" ${on?'':'disabled'} data-sk="${id}"><i style="background:linear-gradient(135deg,${sk.sw.join(',')})"></i><span>${on?L(sk.ru,sk.en):'???'}</span></button>`}).join('');
+  box.querySelectorAll('.ep-th:not([disabled])').forEach(b=>b.onclick=e=>{e.stopPropagation();switchSkin(b.dataset.sk)})}
+$('#skinReset').onclick=()=>switchSkin('classic');
+applySkin(skinCur);renderSkins();
+$('#lang').addEventListener('click',()=>setTimeout(renderSkins,60));
 
 /* ======================= ЯЗЫК RU / EN ======================= */
 (function(){
