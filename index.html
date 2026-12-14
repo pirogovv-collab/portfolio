@@ -1187,6 +1187,37 @@
   .nr-img{width:min(420px,80vw);aspect-ratio:16/9;background:#111 center/cover;filter:grayscale(1) contrast(1.25);margin:0 auto 10px;box-shadow:0 0 0 1px #444}
   .np-img{display:block}
 
+  /* ================= КАРТОЧКИ ПРОЕКТОВ: окно браузера с живым скриншотом ================= */
+  .proj .media{display:grid;place-items:center;perspective:1500px;margin:14px 14px 14px 0;border-radius:20px;overflow:hidden;
+    background:radial-gradient(circle at 60% 55%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 62%),linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.01))}
+  .pglow{position:absolute;width:55%;aspect-ratio:1;border-radius:50%;background:var(--acc);opacity:.16;filter:blur(70px);pointer-events:none}
+  .browser{position:relative;display:block;width:88%;border-radius:14px;overflow:hidden;background:#0c0c10;border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 50px 100px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.5),0 0 60px color-mix(in srgb,var(--acc) 18%,transparent);
+    transform:rotateY(-11deg) rotateX(5deg) rotateZ(-1deg);transition:transform 1s var(--ease),box-shadow 1s var(--ease)}
+  .proj:hover .browser{transform:translateY(-8px) rotateY(0) rotateX(0);box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.5),0 0 80px color-mix(in srgb,var(--acc) 30%,transparent)}
+  .bbar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#16161c;border-bottom:1px solid rgba(255,255,255,.08)}
+  .bbar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.bbar i:nth-child(2){background:#febc2e}.bbar i:nth-child(3){background:#28c840}
+  .bbar span{flex:1;margin-left:14px;text-align:center;font-size:11px;color:#8b8a93;background:rgba(255,255,255,.05);border-radius:6px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shot{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#111}
+  .shot-img{position:absolute;inset:0;background:left top/cover no-repeat;transition:transform 1.2s var(--ease)}
+  .proj:hover .shot-img{transform:scale(1.04)}
+  .shot .bgm{inset:-10%}
+  .media-go{display:none}
+  .proj .pcat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-family:Inter,sans-serif;font-style:normal;padding:7px 12px;border:1px solid var(--line);border-radius:100px}
+  .pmeta{display:grid;grid-template-columns:auto auto 1fr;gap:26px;padding-top:22px;border-top:1px solid var(--line)}
+  .pmeta small{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+  .pmeta b{font-weight:400;font-size:14px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .proj .go{display:inline-flex;align-items:center;gap:14px;padding:8px 8px 8px 24px;border-radius:100px;background:var(--fg);color:#0b0b0c;border:0;font-size:14px;font-weight:500;letter-spacing:.02em;
+    transition:box-shadow .4s,transform .4s var(--ease)}
+  .proj .go b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#0b0b0c;color:var(--fg);font-weight:400;transition:transform .5s var(--ease)}
+  .proj .go:hover{background:var(--fg);color:#0b0b0c;box-shadow:0 0 40px color-mix(in srgb,var(--acc) 45%,transparent)}
+  .proj .go:hover b{transform:rotate(45deg)}
+  .proj .more{font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:3px;transition:.3s}
+  .proj .more:hover{color:var(--fg);border-color:var(--fg)}
+  .proj .info{gap:24px}
+  .proj h3{margin-bottom:14px}
+  @media(max-width:900px){.proj .media{margin:0 14px 14px;aspect-ratio:auto;padding:30px 0}.browser{width:92%;transform:none}.pmeta{grid-template-columns:1fr 1fr}.pmeta div:last-child{grid-column:1/-1}}
+
   @media (prefers-reduced-motion:reduce){h2.rv{clip-path:none;transform:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.fade,h1 .w{opacity:1;transform:none;filter:none}}
 </style>
@@ -1511,7 +1542,7 @@ const EN = {
   "Анимации":"Animations",
   "Написать в Telegram":"Message on Telegram","отсылок":"references","✦ Генеративное искусство":"✦ Generative art","Хаос, в котором":"Chaos in which","рождается форма":"form is born",
   "Ведите курсором — узор следует за вами · клик — новая композиция":"Move the cursor and the pattern follows · click for a new composition","Композиция":"Composition",
-  "Абстракция":"Abstraction","Художник":"Artist","Открыть сайт ↗":"Open site ↗","Открыть проект →":"Open project →","Обычный стиль":"Classic style","DVD-заставка":"DVD screensaver","три буквы со старых дисков":"three letters from old discs","Вверх ногами":"Upside down",
+  "Абстракция":"Abstraction","Художник":"Artist","Подробнее":"Details","Открыть сайт":"Open site","Адрес":"Address","Открыть сайт ↗":"Open site ↗","Открыть проект →":"Open project →","Обычный стиль":"Classic style","DVD-заставка":"DVD screensaver","три буквы со старых дисков":"three letters from old discs","Вверх ногами":"Upside down",
   "переверни мир (по-английски)":"flip the world","Вечеринка":"Party","позови всех на тусовку (по-английски)":"invite everyone to a party","НЛО":"UFO",
   "неопознанный летающий объект (по-английски)":"unidentified flying object (abbr.)","Комета":"Comet","двойной клик по пустому небу":"double-click on empty sky",
   "Землетрясение":"Earthquake","как следует потряси мышью":"shake the mouse hard","Край вселенной":"Edge of the universe","долистай до самого конца":"scroll to the very end",
@@ -1655,17 +1686,22 @@ function media(p){
 
 /* ======================= РАБОТЫ ======================= */
 $('#stack').innerHTML=PROJECTS.map((p,i)=>`
-  <article class="proj" data-i="${i}"><i class="holo"></i>
+  <article class="proj" data-i="${i}" style="--acc:${p.acc||'#d8bf94'}"><i class="holo"></i>
     <div class="info">
-      <div class="top"><span><em>${pad(i+1)}</em> / ${pad(PROJECTS.length)}</span><span>${p.year}</span></div>
+      <div class="top"><span><em>${pad(i+1)}</em> / ${pad(PROJECTS.length)}</span><span class="pcat">${p.cat}</span></div>
       <div>
         <h3>${p.title}</h3>
         <p>${p.text}</p>
         <div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div>
       </div>
-      <div class="open-row"><a href="#" class="open" data-open="${i}"><b>→</b>Подробнее о проекте</a><a class="go" href="${p.link}" target="_blank" rel="noopener" data-direct>Открыть сайт ↗</a></div>
+      <div class="pmeta"><div><small>Год</small><b>${p.year}</b></div><div><small>Роль</small><b>${p.role}</b></div><div><small>Адрес</small><b>${p.link.replace(/^https?:\/\//,'').replace(/\/$/,'')}</b></div></div>
+      <div class="open-row"><a class="go" href="${p.link}" target="_blank" rel="noopener" data-direct><span>Открыть сайт</span><b>↗</b></a><a href="#" class="more" data-open="${i}">Подробнее</a></div>
     </div>
-    <a class="media" href="${p.link}" target="_blank" rel="noopener" data-direct title="Открыть ${p.title}">${media(p)}<span class="media-go">Открыть сайт ↗</span></a>
+    <a class="media" href="${p.link}" target="_blank" rel="noopener" data-direct title="${p.title}">
+      <span class="pglow"></span>
+      <span class="browser"><span class="bbar"><i></i><i></i><i></i><span>🔒 ${p.link.replace(/^https?:\/\//,'').replace(/\/$/,'')}</span></span>
+        <span class="shot">${p.image?`<span class="shot-img" style="background-image:url(${p.image})"></span>`:media(p)}</span></span>
+    </a>
   </article>`).join('');
 const cards=$$('.proj');
 /* видео-превью при наведении */
@@ -2525,8 +2561,8 @@ const SKINS={
   noir:   {ru:'Нуар',en:'Noir',tr:'fade',sw:['#ffffff','#777777','#111111'],bg:'#050505',bgrgb:'5,5,5',pal:[[235,235,235],[150,150,150],[200,200,200],[255,255,255]]},
 };
 const EGG_SKIN={konami:'arcade',hesoyam:'arcade',gta:'arcade',answer:'paper',matrix:'hacker',barrel:'brutal',house:'disco',sudo:'hacker',loru:'hud',seal:'noir',
-  glitch:'hacker',wonder:'hud',tab:'noir',idle:'noir',terminal:'hacker',game:'arcade',music:'disco',ticket:'hud',art:'paper',dvd:'arcade',flip:'brutal',
-  party:'disco',ufo:'hud',comet:'hud',shake:'brutal',end:'noir',vova:'paper',houston:'hud',leet:'hacker',copy:'paper'};
+  glitch:'hacker',wonder:'hud',terminal:'hacker',game:'arcade',music:'disco',ticket:'hud',art:'paper',dvd:'arcade',flip:'brutal',
+  party:'disco',ufo:'hud',comet:'hud',vova:'paper',houston:'hud',leet:'hacker'};  // «случайные» пасхалки (вкладка, бездействие, конец страницы, копирование, тряска) стиль не меняют
 const skinsOpen=()=>{try{return JSON.parse(localStorage.getItem('skins')||'["classic"]')}catch(e){return['classic']}};
 let skinCur=(()=>{try{const v=localStorage.getItem('skin');return SKINS[v]?v:'classic'}catch(e){return 'classic'}})();
 function applySkin(id){const sk=SKINS[id]||SKINS.classic,r=document.documentElement;
