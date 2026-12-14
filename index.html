@@ -892,6 +892,24 @@
   html.quake main,html.quake header{animation:quake .7s}
   @keyframes quake{10%,50%,90%{transform:translate(-8px,3px) rotate(-.4deg)}30%,70%{transform:translate(8px,-3px) rotate(.4deg)}}
 
+  /* ================= ✦ СТИЛИ ИЗ ПАСХАЛОК ================= */
+  html.theme-flash body::after{content:"";position:fixed;inset:0;z-index:600;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--a2),transparent 70%);opacity:0;animation:tflash .9s ease-out}
+  @keyframes tflash{20%{opacity:.35}100%{opacity:0}}
+  html.t-retro h1,html.t-retro h2,html.t-retro h3,html.t-retro h4,html.t-retro .nav .logo span{font-family:ui-monospace,Consolas,monospace!important;font-style:normal!important;letter-spacing:-.02em}
+  html.t-retro h1 .name{background:none;-webkit-text-fill-color:#7dffa0;color:#7dffa0;text-shadow:0 0 18px rgba(125,255,160,.5)}
+  html.t-retro h2 .dim,html.t-retro .grad{-webkit-text-fill-color:#7dffa0;color:#7dffa0}
+  html.t-mono main,html.t-mono #space{filter:grayscale(1)}
+  html[data-theme]:not([data-theme="base"]) h2 .dim{color:var(--a3)}
+  html[data-theme]:not([data-theme="base"]) h1 .name{background:linear-gradient(180deg,#fff 30%,var(--a3) 125%);-webkit-background-clip:text;background-clip:text}
+  .ep-themes{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+  .ep-th-t{width:100%;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .ep-th{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:100px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:12px;cursor:pointer;transition:.3s}
+  .ep-th i{width:18px;height:18px;border-radius:50%;flex:none}
+  .ep-th:hover{border-color:rgba(255,255,255,.3)}
+  .ep-th.cur{border-color:var(--a3);box-shadow:0 0 0 1px var(--a3)}
+  .ep-th[disabled]{opacity:.35;cursor:default}
+  .ep-th[disabled] i{filter:grayscale(1) brightness(.5)}
+
   @media (prefers-reduced-motion:reduce){h2.rv{clip-path:none;transform:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.fade,h1 .w{opacity:1;transform:none;filter:none}}
 </style>
@@ -907,6 +925,7 @@
   <div class="ep-head"><h4>Найденные отсылки</h4><span id="epCount">0 / 14</span></div>
   <div class="ep-bar"><i id="epBar"></i></div>
   <ul class="ep-list" id="epList"></ul>
+  <div class="ep-themes" id="epThemes"></div>
   <div class="ep-foot">Подсказки спрятаны и в консоли браузера (F12)</div>
 </div>
 <div class="term" id="term" role="dialog" aria-label="Терминал">
@@ -1558,13 +1577,14 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
   const LOW=matchMedia('(hover:none)').matches||(navigator.hardwareConcurrency||8)<=4,Q=LOW?.6:1;
   const D=LOW?.75:1;   // фон мягкий — высокое разрешение ему не нужно
   const GOLD=[243,217,140],LAV=[169,156,240],ICE=[166,217,234],IVORY=[239,233,223],PAL=[GOLD,LAV,ICE,IVORY];
+  let TPAL=null;   // целевая палитра темы — текущие цвета плавно к ней перетекают
   let W,H,t=0,mx=-1e4,my=-1e4,smx=-1e4,smy=-1e4,st=0,stT=0;
   function size(){W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0)}
   size();let lw=innerWidth,lh=innerHeight;
   addEventListener('resize',()=>{if(innerWidth!==lw||Math.abs(innerHeight-lh)>150){lw=innerWidth;lh=innerHeight;size()}});
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!stT){smx=mx;smy=my}stT=1},{passive:true});
   document.addEventListener('mouseleave',()=>{stT=0});
-  const rgb=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`,R6=()=>Math.random()*6.283;
+  const rgb=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`,R6=()=>Math.random()*6.283;
 
   // ---------- 1. шёлковые ленты ----------
   const RB={c:[GOLD,LAV,ICE],n:5,a1:95,f1:.0021,a2:26,f2:.006,sp:.00045,w:72,tw:1,spread:.62,cy:.55,al:.24};
@@ -1783,7 +1803,7 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
     x.globalAlpha=1;
   }   // MIX — доли разделов на экране: фон смешивается по прокрутке
   window.SPACE={warp:()=>{}};
-  window.SILK={mix:m=>{MIX=m},regions:r=>{REG=r},pal:id=>{if(STY[id]&&target!==id){target=id;O.id=id;setTimeout(boxes,60);setTimeout(boxes,1700)}},
+  window.SILK={palette:p=>{TPAL=p},mix:m=>{MIX=m},regions:r=>{REG=r},pal:id=>{if(STY[id]&&target!==id){target=id;O.id=id;setTimeout(boxes,60);setTimeout(boxes,1700)}},
     bench:()=>{const r={};for(const k in STY){const t0=performance.now();for(let i=0;i<10;i++)STY[k](1);r[k]=+((performance.now()-t0)/10).toFixed(2)}return r},
     shuffle:n=>{MD.n=[6,8,5,12,7,9,10][n%7];MD.sp=(Math.random()<.5?-1:1)*(.6+Math.random()*1.4)}};
   let last=performance.now();
@@ -1792,6 +1812,7 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
     if(LOW&&now-last<31){requestAnimationFrame(frame);return}   // на слабых устройствах 30 кадров/с, на компьютере — каждый кадр
     const dt=Math.min(100,now-last);last=now;
     t+=dt;const fade=1-Math.exp(-dt/220),ease=1-Math.exp(-dt/120);
+    if(TPAL){const kc=1-Math.exp(-dt/450);for(let i=0;i<4;i++)for(let j=0;j<3;j++)PAL[i][j]+=(TPAL[i][j]-PAL[i][j])*kc}
     smx+=(mx-smx)*ease;smy+=(my-smy)*ease;st+=(stT-st)*fade;
     x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='#060607';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
     const sy=scrollY;svel+=((sy-lastSY)/Math.max(dt,1)*16-svel)*(1-Math.exp(-dt/140));lastSY=sy;
@@ -1902,7 +1923,8 @@ document.addEventListener('click',()=>$('#eggsPanel').classList.remove('open'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#eggsPanel').classList.remove('open')});
 eggCount();
 function egg(id,msg){if(!found.has(id)){found.add(id);try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}eggCount();
-    const b=$('#eggsBadge');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+    const b=$('#eggsBadge');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+    if(typeof unlockTheme==='function')unlockTheme(id)}
   const n=[...found].filter(x=>EGGS.includes(x)).length;showToast(msg,`${n} / ${EGGS.length}`);
   if(n===EGGS.length&&!found.has('all')){found.add('all');try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}
     setTimeout(()=>{mission('Все пасхалки найдены','настоящий исследователь');starShower(60)},3800)}}
@@ -2204,6 +2226,43 @@ addEventListener('mousemove',e=>{const dx=e.clientX-shk.lx;shk.lx=e.clientX;if(M
 new IntersectionObserver(es=>{if(es[0].isIntersecting)egg('end',L('Ты дошёл до края вселенной ✦','You reached the edge of the universe ✦'))},{threshold:.6}).observe($('.sign'));
 // копирование текста
 document.addEventListener('copy',e=>{if(e.target.closest?.('input,textarea'))return;setTimeout(()=>egg('copy',L('Копируешь? Лучше напиши мне 😉','Copying? Better just message me 😉')),50)});
+
+/* ======================= ✦ СТИЛИ, КОТОРЫЕ ОТКРЫВАЮТ ПАСХАЛКИ =======================
+   Каждая найденная пасхалка на 12 секунд перекрашивает весь сайт в свой стиль и открывает его навсегда:
+   в панели «Найденные отсылки» можно выбрать любой открытый стиль. */
+const THEMES=[
+  {id:'base',   ru:'Классика',   en:'Classic',   a:['#a99cf0','#a6d9ea','#d8bf94'],bg:[[243,217,140],[169,156,240],[166,217,234],[239,233,223]]},
+  {id:'neon',   ru:'Неон',       en:'Neon',      a:['#ff4fd8','#3ff0ff','#b6ff3f'],bg:[[255,79,216],[63,240,255],[182,255,63],[240,220,255]]},
+  {id:'sunset', ru:'Закат',      en:'Sunset',    a:['#ff7a59','#ffb86b','#ff4f81'],bg:[[255,150,90],[255,90,130],[255,200,120],[255,230,210]]},
+  {id:'emerald',ru:'Изумруд',    en:'Emerald',   a:['#3ddc97','#9be7c4','#d6f5a3'],bg:[[61,220,151],[155,231,196],[214,245,163],[225,255,240]]},
+  {id:'ruby',   ru:'Рубин',      en:'Ruby',      a:['#ff4060','#ff8fa3','#ffc2a0'],bg:[[255,64,96],[255,143,163],[255,194,160],[255,225,230]]},
+  {id:'ocean',  ru:'Океан',      en:'Ocean',     a:['#4f8cff','#4fd1ff','#a6f0ff'],bg:[[79,140,255],[79,209,255],[166,240,255],[220,240,255]]},
+  {id:'retro',  ru:'Терминал',   en:'Terminal',  a:['#7dffa0','#3ddc97','#c8ffd6'],bg:[[125,255,160],[61,220,151],[200,255,214],[180,255,200]],cls:'t-retro'},
+  {id:'mono',   ru:'Монохром',   en:'Monochrome',a:['#bdbdbd','#e8e8e8','#ffffff'],bg:[[220,220,220],[160,160,160],[255,255,255],[200,200,200]],cls:'t-mono'},
+  {id:'candy',  ru:'Сахарная вата',en:'Candy',   a:['#ff9ad5','#9ad5ff','#fff59a'],bg:[[255,154,213],[154,213,255],[255,245,154],[255,230,245]]},
+  {id:'cosmos', ru:'Глубокий космос',en:'Deep space',a:['#7b5cff','#2b8cff','#ff5cf0'],bg:[[123,92,255],[43,140,255],[255,92,240],[200,190,255]]},
+];
+let themeSaved=(()=>{try{return localStorage.getItem('theme')||'base'}catch(e){return 'base'}})(),themeTimer=null;
+const themesOpen=()=>{try{return JSON.parse(localStorage.getItem('themes')||'["base"]')}catch(e){return['base']}};
+function applyTheme(id){const th=THEMES.find(x=>x.id===id)||THEMES[0],r=document.documentElement;
+  r.style.setProperty('--a1',th.a[0]);r.style.setProperty('--a2',th.a[1]);r.style.setProperty('--a3',th.a[2]);
+  THEMES.forEach(x=>x.cls&&r.classList.remove(x.cls));if(th.cls)r.classList.add(th.cls);
+  r.dataset.theme=th.id;window.SILK&&SILK.palette&&SILK.palette(th.bg.map(c=>c.slice()))}
+function themeForEgg(id){const i=EGGS.indexOf(id);return THEMES[1+(i<0?0:i)%(THEMES.length-1)]}
+function unlockTheme(id){const th=themeForEgg(id),open=themesOpen();
+  if(!open.includes(th.id)){open.push(th.id);try{localStorage.setItem('themes',JSON.stringify(open))}catch(e){}}
+  applyTheme(th.id);document.documentElement.classList.add('theme-flash');setTimeout(()=>document.documentElement.classList.remove('theme-flash'),900);
+  clearTimeout(themeTimer);themeTimer=setTimeout(()=>applyTheme(themeSaved),12000);
+  setTimeout(()=>showToast(L('Сайт сменил стиль: «'+th.ru+'». Он открыт в панели отсылок','The site switched to “'+th.en+'”. It is now unlocked in the references panel'),'✦'),3800);
+  renderThemes()}
+function renderThemes(){const box=$('#epThemes');if(!box)return;const open=themesOpen();
+  box.innerHTML=`<div class="ep-th-t">${L('Открытые стили сайта','Unlocked site styles')}</div>`+THEMES.map(th=>{const on=open.includes(th.id);
+    return `<button class="ep-th${th.id===themeSaved?' cur':''}" ${on?'':'disabled'} data-th="${th.id}" title="${on?(L(th.ru,th.en)):L('Найди пасхалку, чтобы открыть','Find an easter egg to unlock')}">
+      <i style="background:linear-gradient(135deg,${th.a[0]},${th.a[1]},${th.a[2]})"></i><span>${on?L(th.ru,th.en):'???'}</span></button>`}).join('');
+  box.querySelectorAll('.ep-th:not([disabled])').forEach(b=>b.onclick=e=>{e.stopPropagation();themeSaved=b.dataset.th;try{localStorage.setItem('theme',themeSaved)}catch(_){}
+    clearTimeout(themeTimer);applyTheme(themeSaved);renderThemes()})}
+applyTheme(themeSaved);renderThemes();
+$('#lang').addEventListener('click',()=>setTimeout(renderThemes,60));
 
 /* ======================= ЯЗЫК RU / EN ======================= */
 (function(){
