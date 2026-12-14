@@ -2182,8 +2182,9 @@ document.addEventListener('click',()=>$('#eggsPanel').classList.remove('open'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#eggsPanel').classList.remove('open')});
 eggCount();
 function egg(id,msg){if(!found.has(id)){found.add(id);try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}eggCount();
-    const b=$('#eggsBadge');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
-    if(typeof unlockSkin==='function')unlockSkin(id)}
+    const b=$('#eggsBadge');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+  // каждый раз, когда вводят пасхалку, сайт пересобирается под неё (а не только в первый раз)
+  if(typeof unlockSkin==='function'&&EGG_SKIN[id]&&document.documentElement.dataset.skin!==EGG_SKIN[id])unlockSkin(id);
   const n=[...found].filter(x=>EGGS.includes(x)).length;showToast(msg,`${n} / ${EGGS.length}`);
   if(n===EGGS.length&&!found.has('all')){found.add('all');try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}
     setTimeout(()=>{mission('Все пасхалки найдены','настоящий исследователь');starShower(60)},3800)}}
