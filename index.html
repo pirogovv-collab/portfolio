@@ -683,7 +683,8 @@
   .seal circle{fill:none;stroke:rgba(216,191,148,.35);stroke-width:1}
   .seal b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:34px;line-height:1;
     background:linear-gradient(180deg,#fbf2dc,#c9a86f);-webkit-background-clip:text;background-clip:text;color:transparent}
-  @media(max-width:1100px){.seal{display:none}}
+  @media(max-width:1100px){.seal{width:84px;height:84px;right:5vw;bottom:70px}.seal b{font-size:19px}}
+  @media(max-width:760px){.seal{width:62px;height:62px;right:16px;bottom:14px}.seal b{font-size:15px}}
 
   /* ================= ✦ ГОЛОГРАФИЧЕСКИЙ БЛИК на карточках работ ================= */
   .proj .holo{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .5s var(--ease);mix-blend-mode:screen;
@@ -1137,7 +1138,7 @@
         <path class="a-star" d="M0 -215 L5 -190 L25 -185 L5 -180 L0 -155 L-5 -180 L-25 -185 L-5 -190Z"/>
         <g class="a-lbl"><text x="0" y="-454">0°</text><text x="470" y="8">90°</text><text x="0" y="474">180°</text><text x="-470" y="8">270°</text></g>
       </svg></div></div>
-    <a class="seal" id="seal" href="#contact" aria-label="Связаться"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="sealPath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
+    <a class="seal" id="seal" href="#" role="button" aria-label="Печать мастера"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="sealPath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
       <circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="62"/><text><textPath href="#sealPath" textLength="498" id="sealText"></textPath></text></svg><b id="sealIni"></b></a>
     <i class="cm c-tl"></i><i class="cm c-tr"></i><i class="cm c-bl"></i><i class="cm c-br"></i>
     <div class="h-meta l fade" style="--d:1.1s">№ 01 — Портфолио</div><div class="h-meta r fade" style="--d:1.1s">Дизайн · Код · Космос</div>
@@ -2150,6 +2151,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
   else if(has('ufo')){egg('ufo',L('Портфолио вышло в открытый космос','The portfolio is in open space'))}
   else if(has('vova')||has('pirogov')){egg('vova',L('Это я! 👋 Владимир на связи','That\'s me! 👋 Vladimir here'))}
   else if(has('houston')){rocket();egg('houston',L('Хьюстон, у нас… всё отлично 🚀','Houston, we have… everything under control 🚀'))}
+  else if(has('noir')||has('нуар')){openNoir()}
   else if(has('1337')){leet();egg('leet',L('Режим 1337 включён: ты настоящий хакер','1337 mode on: you are a real hacker'))}
 });
 function roll(){const m=$('main');m.classList.remove('barrel');void m.offsetWidth;m.classList.add('barrel');setTimeout(()=>m.classList.remove('barrel'),1400)}
@@ -2157,9 +2159,9 @@ function roll(){const m=$('main');m.classList.remove('barrel');void m.offsetWidt
 // 2. логотип: 5 быстрых нажатий — бочка
 let lc=0,lt;$('.nav .logo').addEventListener('click',()=>{lc++;clearTimeout(lt);lt=setTimeout(()=>lc=0,1600);if(lc>=5){lc=0;roll();egg('barrel','Do a barrel roll!')}});
 
-// 3. печать: 7 нажатий
-let sc=0,st;$('#seal').addEventListener('click',e=>{sc++;clearTimeout(st);st=setTimeout(()=>sc=0,2500);
-  if(sc>=2)e.preventDefault();if(sc>=7){sc=0;starShower(24);egg('seal','Печать мастера сорвана. Теперь ты свой ✦')}});
+// 3. печать: одно нажатие открывает нуар (или слово noir с клавиатуры)
+const openNoir=()=>{starShower(24);egg('seal','Печать мастера сорвана. Теперь ты свой ✦')};
+$('#seal').addEventListener('click',e=>{e.preventDefault();openNoir()});
 
 // 4. тройной клик по имени — «взлом» (привет первой, хакерской версии сайта)
 $('#h1').addEventListener('click',e=>{if(e.detail===3){const h=$('#h1');h.classList.remove('glitch');void h.offsetWidth;h.classList.add('glitch');
