@@ -860,6 +860,14 @@
   .cta-card .aur{filter:none!important;animation:none!important;opacity:.5!important;
     background:radial-gradient(ellipse at 50% 110%,rgba(169,156,240,.25),transparent 60%),radial-gradient(ellipse at 20% 0%,rgba(216,191,148,.12),transparent 50%)!important}
   #space{will-change:auto}
+  /* коротко обо мне — прямо на первом экране */
+  .hero p.lead{margin-bottom:34px;max-width:560px}
+  .me{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;max-width:960px;margin:0 auto 42px;text-align:left}
+  .me>div{padding:2px 26px;border-left:1px solid rgba(216,191,148,.28);max-width:260px}
+  .me>div:first-child{border-left:0}
+  .me dt{font-size:13px;color:var(--a3);margin-bottom:5px}
+  .me dd{margin:0;font-size:16px;line-height:1.4;color:var(--fg);text-wrap:balance}
+  @media(max-width:900px){.me{grid-template-columns:1fr 1fr;max-width:520px;gap:20px 0;margin-bottom:32px}.me>div{padding:0 16px}.me>div:nth-child(odd){border-left:0;padding-left:0}.me dd{font-size:15px}.hero p.lead{margin:20px auto 26px}}
   /* светящиеся линии между разделами лежат в самой странице: браузер прокручивает их вместе с текстом, без отставания */
   #seams{position:absolute;top:0;left:0;width:100%;height:0;z-index:0;pointer-events:none}
   #seams canvas{position:absolute;left:0;top:0;width:100%;height:220px;margin-top:-110px;will-change:transform;
@@ -1062,7 +1070,7 @@
   @media (prefers-reduced-motion:reduce){h2.rv{clip-path:none;transform:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.fade,h1 .w{opacity:1;transform:none;filter:none}}
 </style>
-<link rel="stylesheet" href="versions.css?v=9">
+<link rel="stylesheet" href="versions.css?v=10">
 </head>
 <body>
 <canvas id="space"></canvas>
@@ -1102,7 +1110,7 @@
   <nav class="nav" id="nav">
     <span class="pill-bg" id="pillBg"></span>
     <a href="#top" class="logo"><i></i><span data-me="name">Владимир Пирогов</span></a>
-    <a href="#about" class="l">Обо мне</a>
+    <a href="#top" class="l">Обо мне</a>
     <a href="#works" class="l">Работы</a>
     <a href="#services" class="l">Услуги</a>
     <a href="#process" class="l">Процесс</a>
@@ -1138,7 +1146,8 @@
       <div class="eyebrow fade"><b>2026</b><i></i>Открыт для новых проектов</div>
       <div class="role fade" style="--d:.2s" data-me="role">Дизайнер и разработчик</div>
       <h1 id="h1"><span class="name" data-me="name">Владимир Пирогов</span></h1>
-      <p class="lead fade" style="--d:.5s">Создаю цифровые впечатления: сайты и интерфейсы, которые выглядят дорого и работают безупречно.</p>
+      <p class="lead fade" style="--d:.5s">Придумываю, рисую и сам верстаю сайты и интерфейсы. Меньше шума — больше смысла.</p>
+      <dl class="me fade" style="--d:.6s" id="meFacts"></dl>
       <div class="btns fade" style="--d:.7s">
         <a href="#works" class="btn primary">Смотреть работы <span class="arr">→</span></a>
         <a href="#contact" class="btn ghost">Обсудить проект</a>
@@ -1154,7 +1163,7 @@
   <section id="about">
     <div class="wrap">
       <div class="sec-head">
-        <div><div class="sec-label rv">Обо мне</div><h2 class="rv">Соберите <span class="dim">моё созвездие</span></h2></div>
+        <div><div class="sec-label rv">Созвездие</div><h2 class="rv">Соберите <span class="dim">моё созвездие</span></h2></div>
         <p class="rv">Среди звёзд спрятаны особенные. Найдите их по очереди: нужная звезда разгорается, когда вы рядом. Каждая расскажет обо мне что-то новое.</p>
       </div>
       <div class="constel rv" id="constel">
@@ -1277,8 +1286,8 @@
   </div>
 </div>
 
-<script src="versions.js?v=7"></script>
-<script src="versions2.js?v=9"></script>
+<script src="versions.js?v=10"></script>
+<script src="versions2.js?v=10"></script>
 <script>
 /* =========================================================
    ✏️  РЕДАКТИРУЙ ЗДЕСЬ — всё о вас, работы, услуги и процесс
@@ -1355,7 +1364,7 @@ const EN = {
   "Обо мне":"About","Работы":"Work","Услуги":"Services","Процесс":"Process","Связаться":"Contact",
   "Открыт для новых проектов":"Open to new projects",
   "Дизайнер и разработчик":"Designer & developer",
-  "Создаю цифровые впечатления: сайты и интерфейсы, которые выглядят дорого и работают безупречно.":"I craft digital experiences: websites and interfaces that look premium and work flawlessly.",
+  "Придумываю, рисую и сам верстаю сайты и интерфейсы. Меньше шума — больше смысла.":"I come up with, design and build websites and interfaces myself. Less noise, more meaning.","Созвездие":"Constellation",
   "Смотреть работы":"View work","Обсудить проект":"Discuss a project",
   "Веб-дизайн · Разработка · UI/UX":"Web design · Development · UI/UX",
   "Соберите":"Assemble","моё созвездие":"my constellation",
@@ -1460,6 +1469,7 @@ $('#year').textContent=new Date().getFullYear();
 /* подставляем данные из ME */
 document.title=ME.name+' — Портфолио';
 $$('[data-me=name]').forEach(e=>e.textContent=ME.name);
+$('#meFacts').innerHTML=[1,2,4,5].map(i=>`<div><dt>${ABOUT[i].k}</dt><dd>${ABOUT[i].t}</dd></div>`).join('');   // коротко обо мне на первом экране
 $$('[data-me=role]').forEach(e=>e.textContent=ME.role);
 $$('[data-me=mailto]').forEach(e=>e.href='mailto:'+ME.email);
 $('#mail').textContent=ME.email;
@@ -1698,7 +1708,7 @@ const navLinks=$$('.nav a.l');
 const SECS=$$('section[id]'),hdr=$('header');let sQ=false;
 const BGSECS=[['top',$('#hero')],...SECS.map(s=>[s.id,s])];
 /* боковая навигация: номер + название раздела */
-const RAIL_NAMES={about:'Обо мне',works:'Работы',art:'Абстракция',services:'Услуги',process:'Процесс',reviews:'Отзывы',contact:'Контакты'};
+const RAIL_NAMES={about:'Созвездие',works:'Работы',art:'Абстракция',services:'Услуги',process:'Процесс',reviews:'Отзывы',contact:'Контакты'};
 const rail=$('#rail');
 rail.innerHTML=SECS.filter(s=>s.isConnected&&RAIL_NAMES[s.id]).map((s,i)=>`<a href="#${s.id}" data-s="${s.id}"><span>${RAIL_NAMES[s.id]}</span><i></i><b>${pad(i+1)}</b></a>`).join('');
 const railLinks=$$('#rail a');
@@ -1714,7 +1724,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)$$('.btn,.nav .cta').f
   b.addEventListener('mouseleave',()=>b.style.transform='')});
 function onScroll(){sQ=false;stackFx();hdr.classList.toggle('scrolled',scrollY>60);
   let cur='';for(const s of SECS)if(s.isConnected&&s.getBoundingClientRect().top<=innerHeight*.4)cur=s.id;
-  navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+  navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+(!cur||cur==='about'?'top':cur)));
   rail.classList.toggle('show',scrollY>innerHeight*.6);railLinks.forEach(a=>a.classList.toggle('on',a.dataset.s===cur));
   window.SILK&&SILK.pal(scrollY<innerHeight*.5?'top':cur);
   }
