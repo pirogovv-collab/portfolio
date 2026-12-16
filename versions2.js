@@ -72,15 +72,27 @@ function engrave(cv) {
 }
 
 /* ========================= БРУТАЛИЗМ: раздвижные панели ========================= */
+// плитки из простых фигур: n — рисунок, h — фон, a и b — цвета фигур
+const BR = { y: '#ffe600', r: '#ff3b00', b: '#0033ff', k: '#111', w: '#f4f1ea' }, brTile = (n, h, a, b) => { const A = `fill="${BR[a]}"`, B = `fill="${BR[b]}"`; return `<svg viewBox="0 0 80 80" preserveAspectRatio="none" aria-hidden="true"><path ${`fill="${BR[h]}"`} d="M-1-1h82v82h-82z"/>${[
+  `<path ${A} d="M0 0h80A80 80 0 0 1 0 80z"/><path ${B} d="M0 0h40A40 40 0 0 1 0 40z"/>`,
+  `<circle cx="40" cy="40" r="40" ${A}/><circle cx="40" cy="40" r="18" ${B}/>`,
+  `<path ${A} d="M0 0A40 40 0 0 0 80 0z"/><path ${B} d="M0 40A40 40 0 0 0 80 40z"/>`,
+  `<path ${A} d="M0 80V0A80 80 0 0 1 80 80z"/><path ${`fill="${BR[h]}"`} d="M0 80V27A53 53 0 0 1 53 80z"/><path ${B} d="M0 80V54A26 26 0 0 1 26 80z"/>`,
+  `<path ${A} d="M0 0L80 80H0z"/><circle cx="56" cy="24" r="15" ${B}/>`,
+  `<path ${A} d="M0 0A80 80 0 0 1 80 80A80 80 0 0 1 0 0z"/><circle cx="40" cy="40" r="9" ${B}/>`,
+  `<path ${A} d="M0 0h16v80H0zM32 0h16v80H32zM64 0h16v80H64z"/>`,
+  `<g ${A}>${[13, 40, 67].map(x => [13, 40, 67].map(y => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')).join('')}</g>`,
+  `<path ${A} d="M40 0L80 40L40 80L0 40z"/><path ${B} d="M40 22L58 40L40 58L22 40z"/>`,
+  `<path ${A} d="M0 0h40A40 40 0 0 1 0 40zM80 80H40A40 40 0 0 1 80 40z"/><path ${B} d="M40 0h40v40A40 40 0 0 1 40 0zM40 80H0V40A40 40 0 0 1 40 80z"/>`][n % 10]}</svg>` }, BRP = ['bwy', 'rky', 'wrb', 'kyr', 'ybk', 'bry', 'wkr', 'kwb', 'ryw', 'ykr'], brT = i => brTile(i * 7 + (i / 10 | 0) * 3, ...BRP[(i * 3 + (i / 5 | 0)) % 10]);
 VERSIONS.brutal = {
   html() {
     const P = [
       ['who', L('КТО', 'WHO'), `<p class="br-role">${vE(ME.role)}</p><div class="br-yard" id="brY" aria-hidden="true"></div><h1 class="br-sr">${vE(vName())}</h1><div class="br-foot"><button id="brDrop">${L('Уронить', 'Drop it')}</button><button id="brFlip">${L('Перевернуть', 'Flip it')}</button><p>${vE(ABOUT[1].d)} ${vE(ABOUT[3].t)}.</p></div>`],
       ['work', L('РАБОТЫ', 'WORK'), PROJECTS.map(p => `<a class="br-proj" href="${vE(p.link)}" target="_blank" rel="noopener"><b>${vE(p.title)}</b><div style="background-image:url(${p.image || ''})"></div><p>${vE(p.text)}</p></a>`).join('')],
-      ['can', L('УМЕЮ', 'SKILLS'), SERVICES.map(s => `<div class="br-sk" style="--v:${s.lvl}%"><b data-n="${s.lvl}">${s.lvl}</b><div><h2>${vE(s.title)}</h2><p>${vE(s.text)}</p></div></div>`).join('')],
-      ['how', L('КАК', 'HOW'), `<ol class="br-steps">${STEPS.map(s => `<li><h2>${vE(s.title)}</h2><p>${vE(s.text)}</p></li>`).join('')}</ol><p class="br-tools">${vE(ABOUT[4].t)}</p>`],
-      ['write', L('ПИШИ', 'WRITE'), `<p class="br-big">${vE(ABOUT[6].t)}</p><div class="br-burst" aria-hidden="true"><i></i><b>${L('Отвечу<br>за день', 'Reply<br>in a day')}</b></div>${vSoc('br-soc')}`]];
-    return `<div class="x-br">${P.map(([id, n, b], i) => `<section class="br-p br-${id}${i ? '' : ' open'}" data-i="${i}"><button class="br-tab" aria-expanded="${!i}"><span>${n}</span></button><div class="br-in">${b}</div></section>`).join('')}</div>`;
+      ['can', L('УМЕЮ', 'SKILLS'), SERVICES.map(s => `<div class="br-sk" style="--v:${s.lvl}%"><b data-n="${s.lvl}">${s.lvl}</b><div><h2>${vE(s.title)}</h2><p>${vE(s.text)}</p></div><i class="br-pie" aria-hidden="true"></i></div>`).join('')],
+      ['how', L('КАК', 'HOW'), `<ol class="br-steps">${STEPS.map((s, i) => `<li>${brTile([3, 0, 5, 1][i], ...['rky', 'ywk', 'wbr', 'kyr'][i])}<h2>${vE(s.title)}</h2><p>${vE(s.text)}</p></li>`).join('')}</ol><p class="br-tools">${vE(ABOUT[4].t)}</p>`],
+      ['write', L('ПИШИ', 'WRITE'), `<p class="br-big">${vE(ABOUT[6].t)}</p><div class="br-band" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => brT(i + 21)).join('')}</div><div class="br-burst" aria-hidden="true"><i></i><b>${L('Отвечу<br>за день', 'Reply<br>in a day')}</b></div>${vSoc('br-soc')}`]];
+    return `<div class="x-br">${P.map(([id, n, b], i) => `<section class="br-p br-${id}${i ? '' : ' open'}" data-i="${i}"><button class="br-tab" aria-expanded="${!i}"><span>${n}</span><i class="br-deco" aria-hidden="true">${[0, 1, 2, 3, 4].map(k => brT(i * 5 + k + 3)).join('')}</i></button><div class="br-in">${b}</div></section>`).join('')}</div>`;
   },
   init(box, c) {
     const ps = [...box.querySelectorAll('.br-p')], yard = box.querySelector('#brY'), btn = box.querySelector('#brDrop'); let cur = 0;
@@ -90,13 +102,23 @@ VERSIONS.brutal = {
     c.on(window, 'keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') open((cur + (e.key === 'ArrowRight' ? 1 : 4)) % 5) });
     // буквы имени: сначала стоят ровно, потом падают, их можно хватать и кидать
     let B = [], loose = false, W = 0, H = 0, drag = null, dir = 1; const site = box.querySelector('.x-br'), flipB = box.querySelector('#brFlip');
-    flipB.onclick = () => { dir = -dir; site.classList.toggle('over', dir < 0); flipB.textContent = dir < 0 ? L('Вернуть', 'Turn back') : L('Перевернуть', 'Flip it'); if (!loose) fall(); B.forEach(b => { b.vx += (Math.random() - .5) * 9; b.va += (Math.random() - .5) * .1 }) }; const COL = ['#111', '#ff3b00', '#0033ff', '#111', '#111'];
+    flipB.onclick = () => { dir = -dir; site.classList.toggle('over', dir < 0); flipB.textContent = dir < 0 ? L('Вернуть', 'Turn back') : L('Перевернуть', 'Flip it'); if (!loose) fall(); B.forEach(b => { b.vx += (Math.random() - .5) * 9; b.va += (Math.random() - .5) * .1 }) }; const LET = ['ky', 'bw', 'rk', 'wk', 'yk'];
+    // имя — мозаика из двусторонних плиток: на одной стороне буква, на другой рисунок
     function build() {
-      if (!yard.isConnected) return; W = yard.clientWidth; H = yard.clientHeight; if (W < 120 || H < 60) return; const words = vName().toUpperCase().split(' '), max = Math.max(...words.map(w => w.length)), s = Math.min(W / max, H / words.length) * .98, rh = H / words.length, st = Math.max(1, Math.min(4.2, rh / (s * .98))); yard.innerHTML = ''; B = []; loose = false; btn.textContent = L('Уронить', 'Drop it');
-      words.forEach((w, r) => [...w].forEach((ch, k) => { const el = document.createElement('span'); el.textContent = ch; el.style.cssText = `width:${s}px;height:${s}px;line-height:${s}px;font-size:${s * .86}px;color:${COL[(k * 3 + r * 2) % 5]}`; yard.appendChild(el); const b = { el, r: s * .43, s, x: s * (k + .5), y: rh * (r + .5), hx: s * (k + .5), hy: rh * (r + .5), st, sy: st, vx: 0, vy: 0, a: 0, va: 0 }; B.push(b);
-        el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); if (!loose) fall(); const [x, y] = toYard(e); drag = { b, x, y } }); el.addEventListener('pointermove', e => { if (drag && drag.b === b) [drag.x, drag.y] = toYard(e) });['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => drag = null)) }));
-      draw();
+      if (!yard.isConnected) return; const w0 = yard.clientWidth, h0 = yard.clientHeight; if (w0 < 120 || h0 < 60) return; if (B.length && w0 === W && h0 === H) { if (!loose) wave(); return }
+      W = w0; H = h0; const words = vName().toUpperCase().split(' '), n = Math.max(...words.map(w => w.length)), s = Math.floor(Math.min(W / n, H / words.length)), ex = Math.max(0, Math.min(3, Math.floor((H - words.length * s * 1.55) / s))), rh = Math.floor((H - ex * s) / words.length), top = ex > 1 ? 1 : 0, gx = Math.floor((W - n * s) / 2); yard.innerHTML = ''; B = []; loose = false; btn.textContent = L('Уронить', 'Drop it'); yard.style.setProperty('--s', s + 'px');
+      const add = (k, y, h, ch, i) => { const el = document.createElement('span'), q = B.length; el.innerHTML = `<i class="${c.still ? '' : 'bk'}"><em>${ch ? `<u style="background:${BR[LET[i][0]]};color:${BR[LET[i][1]]}">${ch}</u>` : brT(q + 5)}</em><em>${brT(q * 3 + 2)}</em></i>`; yard.appendChild(el); const st = h / s, b = { el, in: el.firstChild, ch, k, r: s * .5, s, x: gx + s * (k + .5), y: y + h / 2, st, sy: st, vx: 0, vy: 0, a: 0, va: 0 }; b.hx = b.x; b.hy = b.y; B.push(b); let p0 = null;
+        el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !loose) turn(b) });
+        el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); p0 = [e.clientX, e.clientY]; if (loose) { const [x, y] = toYard(e); drag = { b, x, y } } });
+        el.addEventListener('pointermove', e => { if (!p0) return; if (!drag && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 9) { if (!loose) fall(); drag = { b, x: 0, y: 0 } } if (drag && drag.b === b) [drag.x, drag.y] = toYard(e) });
+        ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { if (p0 && !drag) turn(b); p0 = drag = null })) };
+      const row = y => { for (let k = 0; k < n; k++)add(k, y, s) }; if (top) row(0);
+      words.forEach((w, r) => { for (let k = 0; k < n; k++)add(k, top * s + r * rh, rh, w[k], (k * 2 + r * 3) % 5) }); for (let e = top; e < ex; e++)row(H - (ex - e) * s);
+      draw(); wave();
     }
+    const turn = b => { if (b.ch) { if (b.in.classList.contains('bk')) return; b.in.classList.add('bk'); c.wait(() => b.in.classList.remove('bk'), 850) } else b.in.classList.toggle('bk') };
+    const wave = () => { if (c.still) return; B.forEach(b => { b.in.classList.add('bk'); c.wait(() => b.in.classList.remove('bk'), 260 + (b.hx + b.hy) * .75) }) };
+    c.every && c.every(() => { if (cur || c.still || !B.length) return; const f = B.filter(b => !b.ch); if (f.length) turn(f[Math.random() * f.length | 0]) }, 620);
     const toYard = e => { const R = yard.getBoundingClientRect(), x = e.clientX - R.left, y = e.clientY - R.top; return dir < 0 ? [W - x, H - y] : [x, y] };
     const draw = () => B.forEach(b => b.el.style.transform = `translate(${b.x - b.s / 2}px,${b.y - b.s / 2}px) rotate(${b.a}rad) scaleY(${b.sy})`);
     const fall = () => { loose = true; btn.textContent = L('Собрать', 'Put back'); B.forEach(b => { b.vx = (Math.random() - .5) * 7; b.vy = -Math.random() * 7; b.va = (Math.random() - .5) * .12 }) };
@@ -109,7 +131,7 @@ VERSIONS.brutal = {
         for (let i = 0; i < B.length; i++)for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = a.r + b.r - d; if (o <= 0) continue; const nx = dx / d, ny = dy / d; a.x -= nx * o / 2; a.y -= ny * o / 2; b.x += nx * o / 2; b.y += ny * o / 2; const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (v < 0) { const f = v * .68; a.vx += f * nx; a.vy += f * ny; b.vx -= f * nx; b.vy -= f * ny; const sp = (a.vx - b.vx) * ny * .004; a.va += sp; b.va -= sp } }
       } draw();
     });
-    let rt; c.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => c.alive && !cur && build(), 250) }); open(0); c.wait(build, 40); document.fonts?.ready.then(() => c.alive && !cur && !loose && build());
+    let rt; c.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => c.alive && !cur && build(), 250) }); open(0);
   }
 };
 
