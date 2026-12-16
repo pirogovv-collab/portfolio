@@ -723,15 +723,8 @@
   .egg-hint b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:14px;color:var(--a3);letter-spacing:0}
 
   /* ================= ✦ СЧЁТЧИК НАЙДЕННЫХ ОТСЫЛОК ================= */
-  .eggs-badge{position:fixed;left:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 14px;border-radius:100px;cursor:pointer;
-    font:inherit;font-size:12px;letter-spacing:.08em;color:var(--muted);background:rgba(10,10,13,.7);border:1px solid rgba(216,191,148,.25);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .4s var(--ease),border-color .4s,color .4s}
-  .eggs-badge:hover{color:var(--fg);border-color:rgba(216,191,148,.6);transform:translateY(-2px)}
-  .eggs-badge .st{color:var(--a3);font-size:14px}
-  .eggs-badge b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:18px;color:var(--fg);letter-spacing:0}
-  .eggs-badge .lb{text-transform:uppercase;letter-spacing:.18em;font-size:10px}
-  .eggs-badge.pop{animation:epop .9s var(--ease)}
-  @keyframes epop{30%{transform:scale(1.18);border-color:var(--a3);box-shadow:0 0 30px rgba(216,191,148,.5)}}
+
+  button.egg-hint{border:0;background:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}button.egg-hint:hover{color:var(--fg)}
   .eggs-panel{position:fixed;left:22px;bottom:78px;z-index:61;width:min(380px,calc(100vw - 44px));max-height:min(70vh,620px);overflow:auto;padding:22px 22px 14px;border-radius:22px;
     background:rgba(12,12,16,.92);border:1px solid rgba(216,191,148,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(0,0,0,.6);
     opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .4s var(--ease),transform .4s var(--ease)}
@@ -749,7 +742,7 @@
   .ep-list li.got b{color:var(--fg)}
   .ep-list li small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
   .ep-foot{font-size:11px;color:var(--dim);margin-top:10px;letter-spacing:.04em}
-  @media(max-width:640px){.eggs-badge{left:12px;bottom:12px;padding:8px 12px}.eggs-badge .lb{display:none}.eggs-panel{left:12px;bottom:62px}}
+  @media(max-width:640px){.eggs-panel{left:12px;bottom:62px}}
 
   /* ================= ›_ ТЕРМИНАЛ ================= */
   .term{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);width:min(760px,calc(100vw - 24px));height:min(460px,64vh);z-index:470;
@@ -852,7 +845,6 @@
      каждый кадр — это главная причина лагов. Отключаем его везде и даём плотный фон вместо стекла. */
   *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .nav{background:rgba(10,10,12,.9)!important}
-  .eggs-badge{background:rgba(10,10,13,.92)}
   .eggs-panel{background:rgba(12,12,16,.97)}
   .eyebrow{background:rgba(20,20,26,.75)}
   .toast{background:rgba(22,22,28,.96)}
@@ -894,7 +886,7 @@
 
 
   /* ================= ✦ СТИЛИ САЙТА ИЗ ПАСХАЛОК ================= */
-  .skin-reset{position:fixed;left:236px;bottom:22px;z-index:60;display:none;align-items:center;gap:6px;padding:10px 16px;border-radius:100px;cursor:pointer;
+  .skin-reset{position:fixed;left:22px;bottom:22px;z-index:60;display:none;align-items:center;gap:6px;padding:10px 16px;border-radius:100px;cursor:pointer;
     font:inherit;font-size:12px;color:var(--fg);background:rgba(10,10,13,.92);border:1px solid var(--line)}
   .skin-reset.on{display:flex;animation:fadein .6s var(--ease)}
   @media(max-width:640px){.skin-reset{left:auto;right:12px;bottom:12px}}
@@ -940,8 +932,8 @@
   @keyframes caret{50%{opacity:0}}
   html.sk-hacker h2,html.sk-hacker h2 .dim,html.sk-hacker .grad{-webkit-text-fill-color:currentColor;color:#7dffa0;background:none;text-shadow:0 0 14px rgba(125,255,160,.35)}
   html.sk-hacker .sec-label::before,html.sk-hacker .sec-head .sec-label::before{content:"> ";font-family:inherit;font-style:normal;background:none;width:auto;height:auto;color:#7dffa0}
-  html.sk-hacker :is(.btn,.glass,.c-panel,.c-sky,.proj,.cta-card,.nav,.eggs-badge,.skin-reset,.socials a,.socials button,.filters button,.c-dots button,.lang,.snd,.eyebrow,.toast,.tk-box,.eggs-panel,.mock){border-radius:0!important}
-  html.sk-hacker :is(.glass,.c-panel,.c-sky,.cta-card,.proj,.nav,.eggs-badge,.eggs-panel,.toast){background:rgba(0,18,6,.85)!important;border:1px solid rgba(125,255,160,.35)!important;box-shadow:0 0 24px rgba(125,255,160,.08)!important}
+  html.sk-hacker :is(.btn,.glass,.c-panel,.c-sky,.proj,.cta-card,.nav,.skin-reset,.socials a,.socials button,.filters button,.c-dots button,.lang,.snd,.eyebrow,.toast,.tk-box,.eggs-panel,.mock){border-radius:0!important}
+  html.sk-hacker :is(.glass,.c-panel,.c-sky,.cta-card,.proj,.nav,.eggs-panel,.toast){background:rgba(0,18,6,.85)!important;border:1px solid rgba(125,255,160,.35)!important;box-shadow:0 0 24px rgba(125,255,160,.08)!important}
   html.sk-hacker .btn.primary,html.sk-hacker .nav .cta{background:#7dffa0!important;color:#001a08!important;box-shadow:0 0 22px rgba(125,255,160,.4)}
   html.sk-hacker .btn.ghost{border-color:#7dffa0;color:#7dffa0}
   html.sk-hacker .btn::before{content:"[";margin-right:4px}html.sk-hacker .btn::after{content:"]"!important;position:static!important;background:none!important;transform:none!important;margin-left:4px}
@@ -959,7 +951,7 @@
   html.sk-arcade .nav .logo span{font-size:10px}
   html.sk-arcade h1 .name{background:none;-webkit-text-fill-color:#ffe600;color:#ffe600;text-shadow:4px 4px 0 #ff2bd6,8px 8px 0 #00f0ff}
   html.sk-arcade h2 .dim,html.sk-arcade .grad{-webkit-text-fill-color:#00f0ff;color:#00f0ff;background:none}
-  html.sk-arcade :is(.btn,.glass,.c-panel,.c-sky,.proj,.cta-card,.nav,.eggs-badge,.skin-reset,.socials a,.socials button,.filters button,.c-dots button,.lang,.snd,.eyebrow,.toast,.eggs-panel){border-radius:0!important}
+  html.sk-arcade :is(.btn,.glass,.c-panel,.c-sky,.proj,.cta-card,.nav,.skin-reset,.socials a,.socials button,.filters button,.c-dots button,.lang,.snd,.eyebrow,.toast,.eggs-panel){border-radius:0!important}
   html.sk-arcade :is(.glass,.c-panel,.c-sky,.cta-card,.proj){border:3px solid #00f0ff!important;box-shadow:8px 8px 0 #ff2bd6!important;background:rgba(13,2,33,.88)!important}
   html.sk-arcade .btn{border:3px solid #fff!important;box-shadow:5px 5px 0 #ff2bd6;font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:0}
   html.sk-arcade .btn.primary{background:#ffe600!important;color:#0d0221!important}
@@ -980,7 +972,7 @@
   html.sk-paper :is(h1,h2,h3,h4){font-family:'Cormorant Garamond',serif!important;font-style:normal!important;font-weight:600!important;color:#2a2118}
   html.sk-paper h1 .name{background:none;-webkit-text-fill-color:#2a2118;color:#2a2118;font-style:italic}
   html.sk-paper :is(h2 .dim,.grad){-webkit-text-fill-color:#8a3b2a;color:#8a3b2a;background:none;font-style:italic}
-  html.sk-paper :is(.glass,.c-panel,.c-sky,.cta-card,.proj,.nav,.eggs-badge,.skin-reset,.eggs-panel,.toast,.term,.tk-box){background:#f6efdf!important;border:1px solid rgba(42,33,24,.3)!important;box-shadow:0 2px 0 rgba(42,33,24,.12)!important;border-radius:3px!important;color:#2a2118}
+  html.sk-paper :is(.glass,.c-panel,.c-sky,.cta-card,.proj,.nav,.skin-reset,.eggs-panel,.toast,.term,.tk-box){background:#f6efdf!important;border:1px solid rgba(42,33,24,.3)!important;box-shadow:0 2px 0 rgba(42,33,24,.12)!important;border-radius:3px!important;color:#2a2118}
   html.sk-paper .c-sky{background:#1c1712!important}
   html.sk-paper :is(.btn.primary,.nav .cta){background:#2a2118!important;color:#efe6d2!important;border-radius:2px!important}
   html.sk-paper .btn.ghost{border-color:#2a2118!important;color:#2a2118!important;border-radius:2px!important}
@@ -998,7 +990,7 @@
   html.sk-brutal :is(h1,h2,h3,h4){font-family:'Inter Tight',sans-serif!important;font-weight:800!important;font-style:normal!important;text-transform:uppercase;letter-spacing:-.05em;color:#111}
   html.sk-brutal h1 .name{background:#ffe600;-webkit-text-fill-color:#111;color:#111;padding:0 .12em;box-shadow:8px 8px 0 #111}
   html.sk-brutal :is(h2 .dim,.grad){-webkit-text-fill-color:#ff3b00;color:#ff3b00;background:none}
-  html.sk-brutal :is(.glass,.c-panel,.cta-card,.proj,.nav,.eggs-badge,.skin-reset,.eggs-panel,.toast,.tk-box,.term){background:#fff!important;border:3px solid #111!important;border-radius:0!important;box-shadow:8px 8px 0 #111!important;color:#111}
+  html.sk-brutal :is(.glass,.c-panel,.cta-card,.proj,.nav,.skin-reset,.eggs-panel,.toast,.tk-box,.term){background:#fff!important;border:3px solid #111!important;border-radius:0!important;box-shadow:8px 8px 0 #111!important;color:#111}
   html.sk-brutal .c-sky{border:3px solid #111!important;border-radius:0!important;background:#111!important}
   html.sk-brutal :is(.btn,.nav .cta,.lang,.snd,.socials a,.socials button,.filters button,.c-dots button,.eyebrow){border-radius:0!important;border:3px solid #111!important;color:#111!important;background:#fff!important;box-shadow:4px 4px 0 #111}
   html.sk-brutal :is(.btn.primary,.nav .cta){background:#ff3b00!important;color:#fff!important}
@@ -1072,7 +1064,7 @@
   @media (prefers-reduced-motion:reduce){h2.rv{clip-path:none;transform:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.fade,h1 .w{opacity:1;transform:none;filter:none}}
 </style>
-<link rel="stylesheet" href="versions.css?v=5">
+<link rel="stylesheet" href="versions.css?v=6">
 </head>
 <body>
 <canvas id="space"></canvas>
@@ -1081,7 +1073,6 @@
 <div class="space-hint" id="spaceHint">✦ Зажмите мышь — прыжок в гиперпространство</div>
 <div class="grain"></div>
 <button class="skin-reset" id="skinReset">↺ <span>Обычный стиль</span></button>
-<button class="eggs-badge" id="eggsBadge" aria-label="Найденные отсылки"><span class="st">✦</span><b id="eggsBN">0</b><span>/ <span id="eggsBT">14</span></span><span class="lb">отсылок</span></button>
 <div class="eggs-panel" id="eggsPanel" role="dialog" aria-label="Найденные отсылки">
   <div class="ep-head"><h4>Найденные отсылки</h4><span id="epCount">0 / 14</span></div>
   <div class="ep-bar"><i id="epBar"></i></div>
@@ -1266,7 +1257,7 @@
   <div class="sign" data-me="name">Владимир Пирогов</div>
   <div class="wrap">
     <span>© <span id="year"></span> <span data-me="name">Владимир Пирогов</span></span>
-    <span class="egg-hint">✦ Пасхалок найдено: <b id="eggN">0</b> / <b id="eggT">14</b></span>
+    <button class="egg-hint" id="eggsOpen">✦ Пасхалок найдено: <b id="eggN">0</b> / <b id="eggT">14</b></button>
     <span class="foot-btns"><button class="foot-btn" id="openTerm">›_ терминал</button><button class="foot-btn" id="openGame">✦ мини-игра</button><button class="foot-btn" id="openTicket">✦ билет в космос</button></span>
     <a href="#top">Наверх ↑</a>
   </div>
@@ -1287,8 +1278,8 @@
   </div>
 </div>
 
-<script src="versions.js?v=5"></script>
-<script src="versions2.js?v=5"></script>
+<script src="versions.js?v=6"></script>
+<script src="versions2.js?v=6"></script>
 <script>
 /* =========================================================
    ✏️  РЕДАКТИРУЙ ЗДЕСЬ — всё о вас, работы, услуги и процесс
@@ -2084,16 +2075,15 @@ const EGG_INFO={
   sculptor:['Скульптор','раскрути 3D-фигуру мышью'],
 };
 function eggCount(){const n=[...found].filter(x=>EGGS.includes(x)).length,T=EGGS.length;
-  $('#eggN').textContent=n;$('#eggsBN').textContent=n;$('#eggsBT').textContent=T;$('#epCount').textContent=n+' / '+T;$('#epBar').style.width=n/T*100+'%';
+  $('#eggN').textContent=n;$('#epCount').textContent=n+' / '+T;$('#epBar').style.width=n/T*100+'%';
   $('#epList').innerHTML=EGGS.map(id=>{const g=found.has(id),[name,hint]=EGG_INFO[id];
     return `<li class="${g?'got':''}"><i>${g?'✦':'?'}</i><div><b>${g?name:'???'}</b><small>${g?'найдено':'подсказка: <span>'+hint+'</span>'}</small></div></li>`}).join('')}
-$('#eggsBadge').addEventListener('click',e=>{e.stopPropagation();$('#eggsPanel').classList.toggle('open')});
+$('#eggsOpen').addEventListener('click',e=>{e.stopPropagation();$('#eggsPanel').classList.toggle('open')});
 $('#eggsPanel').addEventListener('click',e=>e.stopPropagation());
 document.addEventListener('click',()=>$('#eggsPanel').classList.remove('open'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#eggsPanel').classList.remove('open')});
 eggCount();
-function egg(id,msg){if(!found.has(id)){found.add(id);try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}eggCount();
-    const b=$('#eggsBadge');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+function egg(id,msg){if(!found.has(id)){found.add(id);try{localStorage.setItem('eggs',JSON.stringify([...found]))}catch(e){}eggCount()}
   // каждый раз, когда вводят пасхалку, сайт пересобирается под неё (а не только в первый раз)
   if(typeof unlockSkin==='function'&&EGG_SKIN[id]&&document.documentElement.dataset.skin!==EGG_SKIN[id])unlockSkin(id);
   const n=[...found].filter(x=>EGGS.includes(x)).length;showToast(msg,`${n} / ${EGGS.length}`);
