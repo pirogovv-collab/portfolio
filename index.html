@@ -860,6 +860,11 @@
   .cta-card .aur{filter:none!important;animation:none!important;opacity:.5!important;
     background:radial-gradient(ellipse at 50% 110%,rgba(169,156,240,.25),transparent 60%),radial-gradient(ellipse at 20% 0%,rgba(216,191,148,.12),transparent 50%)!important}
   #space{will-change:auto}
+  /* светящиеся линии между разделами лежат в самой странице: браузер прокручивает их вместе с текстом, без отставания */
+  #seams{position:absolute;top:0;left:0;width:100%;height:0;z-index:0;pointer-events:none}
+  #seams canvas{position:absolute;left:0;top:0;width:100%;height:220px;margin-top:-110px;will-change:transform;
+    background:linear-gradient(rgba(var(--seam,6,6,7),0),rgba(var(--seam,6,6,7),.94) 38%,rgba(var(--seam,6,6,7),.94) 62%,rgba(var(--seam,6,6,7),0))}
+  html.alt-on #seams{display:none}
 
   /* ================= ✦ НОВЫЕ ПАСХАЛКИ ================= */
   .dvd{position:fixed;left:0;top:0;z-index:460;width:130px;height:64px;display:grid;place-items:center;pointer-events:none;border-radius:14px;
@@ -1061,6 +1066,7 @@
 </head>
 <body>
 <canvas id="space"></canvas>
+<div id="seams" aria-hidden="true"></div>
 <div class="bg-glow" id="bgGlow"></div>
 <div class="vignette"></div>
 <div class="space-hint" id="spaceHint">✦ Зажмите мышь — прыжок в гиперпространство</div>
@@ -1552,15 +1558,16 @@ $('#filters').innerHTML=CATS.map((c,i)=>`<button class="${i?'':'on'}" data-c="${
 if(CATS.length<3)$('#filters').style.display='none';
 $$('#filters button').forEach(b=>b.onclick=()=>{
   $$('#filters button').forEach(x=>x.classList.toggle('on',x===b));
-  cards.forEach((c,i)=>{const hide=b.dataset.c!=='Все'&&PROJECTS[i].cat!==b.dataset.c;c.classList.toggle('hide',hide);c.style.transform='';c.style.filter='';
+  cards.forEach((c,i)=>{const hide=b.dataset.c!=='Все'&&PROJECTS[i].cat!==b.dataset.c;c.classList.toggle('hide',hide);c._p=null;c.style.transform='';c.style.filter='';
     if(!hide){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}});
   stackFx()});
 function stackFx(){
   const vis=cards.filter(c=>!c.classList.contains('hide'));
-  if(innerWidth<=900){vis.forEach(c=>c.style.transform='');return}
-  vis.forEach((c,i)=>{const next=vis[i+1];if(!next){c.style.transform='';c.style.filter='';return}
+  if(innerWidth<=900){vis.forEach(c=>{if(c._p!==-2){c._p=-2;c.style.transform='';c.style.filter=''}});return}
+  vis.forEach((c,i)=>{const next=vis[i+1];if(!next){if(c._p!==-1){c._p=-1;c.style.transform='';c.style.filter=''}return}
     const r=next.getBoundingClientRect(),top=innerHeight*.12,start=innerHeight;
     const p=Math.max(0,Math.min(1,(start-r.top)/(start-top)));
+    if(c._p===p)return;c._p=p;
     c.style.transform=`scale(${1-p*.06}) translateY(${-p*20}px)`;c.style.filter=`brightness(${1-p*.45})`});
 }
 const modal=$('#modal');
@@ -1710,10 +1717,11 @@ function onScroll(){sQ=false;stackFx();hdr.classList.toggle('scrolled',scrollY>6
   navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
   rail.classList.toggle('show',scrollY>innerHeight*.6);railLinks.forEach(a=>a.classList.toggle('on',a.dataset.s===cur));
   window.SILK&&SILK.pal(scrollY<innerHeight*.5?'top':cur);
-  // плавный переход фона: каждый стиль виден настолько, насколько его раздел занимает экран
-  if(document.documentElement.classList.contains('alt-on'))return;
-  if(window.SILK&&SILK.regions){const reg=[];for(const [id,el] of BGSECS){if(el.isConnected)reg.push([id,el.getBoundingClientRect().top])}
-    reg.sort((a,b)=>a[1]-b[1]);reg[0][1]=-1e5;SILK.regions(reg)}}
+  }
+/* где начинается каждый раздел (в координатах страницы); пересчитываем только когда меняется размер страницы */
+function measureBg(){if(document.documentElement.classList.contains('alt-on')||!window.SILK||!SILK.regions)return;
+  const reg=[];for(const [id,el] of BGSECS)if(el.isConnected)reg.push([id,el.getBoundingClientRect().top+scrollY]);
+  reg.sort((a,b)=>a[1]-b[1]);reg[0][1]=-1e5;SILK.regions(reg)}
 addEventListener('scroll',()=>{if(!sQ){sQ=true;requestAnimationFrame(onScroll)}},{passive:true});addEventListener('resize',onScroll);onScroll();
 
 /* анимации блоков, которых не видно, ставим на паузу — меньше нагрузка на процессор */
@@ -1727,13 +1735,14 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
    абстракция — мандала · услуги — бесконечная сетка до горизонта · процесс — орбиты · контакты — рассвет из лучей.
    При прокрутке старый стиль плавно гаснет, новый проявляется. */
 (function(){
-  const cv=$('#space'),x=cv.getContext('2d');
+  const cv=$('#space'),X0=cv.getContext('2d',{alpha:false});let x=X0;   // x — холст, на котором сейчас рисуем
+  const BUF=[];   // готовые картинки фонов: узор раздела рисуется сюда, а на экран переносится уже готовым
   const LOW=matchMedia('(hover:none)').matches||(navigator.hardwareConcurrency||8)<=4,Q=LOW?.6:1;
   const D=LOW?.75:1;   // фон мягкий — высокое разрешение ему не нужно
   const GOLD=[243,217,140],LAV=[169,156,240],ICE=[166,217,234],IVORY=[239,233,223],PAL=[GOLD,LAV,ICE,IVORY];
   let TPAL=null,BGC='#060607',BGRGB='6,6,7',COMP='lighter';   // целевая палитра темы — текущие цвета плавно к ней перетекают
-  let W,H,t=0,mx=-1e4,my=-1e4,smx=-1e4,smy=-1e4,st=0,stT=0;
-  function size(){W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0)}
+  let BA=0,BB=1e5,W,H,t=0,mx=-1e4,my=-1e4,smx=-1e4,smy=-1e4,st=0,stT=0;
+  function size(){W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;X0.setTransform(D,0,0,D,0,0);for(const b of BUF)b.id=null}
   size();let lw=innerWidth,lh=innerHeight;
   addEventListener('resize',()=>{if(innerWidth!==lw||Math.abs(innerHeight-lh)>150){lw=innerWidth;lh=innerHeight;size()}});
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(!stT){smx=mx;smy=my}stT=1},{passive:true});
@@ -1755,7 +1764,7 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
 
   // ---------- 2. волна из точек (полутон) ----------
   function dots(w){const S=LOW?38:28,A=new Path2D(),B=new Path2D(),C=new Path2D();
-    for(let px=S/2;px<W;px+=S)for(let py=S/2;py<H;py+=S){
+    const y0=S/2+Math.max(0,Math.floor(BA/S))*S,y1=Math.min(H,BB+S);for(let px=S/2;px<W;px+=S)for(let py=y0;py<y1;py+=S){
       let v=(Math.sin(px*.011+t*.0011)+Math.sin(py*.014-t*.0008)+Math.sin((px+py)*.0055+t*.0005))/3;
       const d=Math.hypot(px-smx,py-smy);v+=st*Math.sin(d*.045-t*.006)*Math.exp(-d/240)*.9;
       const z=.3+(v+1)*1.45;if(z<.7)continue;(v>.35?A:v>-.1?B:C).rect(px-z/2,py-z/2,z,z)}
@@ -1940,44 +1949,57 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
   const STY={top:ribbons,about:dots,works:topo,art:mandala,services:grid,process:orbits,contact:rays};
   const WT={};for(const k in STY)WT[k]=0;WT.top=1;let target='top',MIX=null,REG=null,svel=0,lastSY=scrollY;
   // ---------- переход между фонами: волнистый шов из света ----------
-  const waveY=(px,y,on)=>on?y+Math.sin(px*.011+t*.0016)*10+Math.sin(px*.0037-t*.0011)*16:y;
-  function seam(y,boost){
-    x.globalCompositeOperation='source-over';x.globalAlpha=1;
-    const g=x.createLinearGradient(0,y-80,0,y+80);g.addColorStop(0,`rgba(${BGRGB},0)`);g.addColorStop(.5,`rgba(${BGRGB},.65)`);g.addColorStop(1,`rgba(${BGRGB},0)`);
-    x.fillStyle=g;x.fillRect(0,y-80,W,160);
-    x.globalCompositeOperation=COMP;
-    const pth=new Path2D();pth.moveTo(-20,waveY(-20,y,1));for(let px=0;px<=W+20;px+=14)pth.lineTo(px,waveY(px,y,1));
+  // Линия живёт в слое #seams внутри страницы: прокрутку делает браузер, здесь рисуется только сама волна.
+  const SB=document.getElementById('seams'),SEAMS=[],SH2=110,SD=LOW?1:Math.min(devicePixelRatio||1,1.5);
+  const waveY=px=>Math.sin(px*.011+t*.0016)*10+Math.sin(px*.0037-t*.0011)*16;
+  function seamsFor(n){while(SEAMS.length<n){const c=document.createElement('canvas');SB.appendChild(c);SEAMS.push({c,g:c.getContext('2d'),y:null,w:0})}
+    SEAMS.forEach((s,i)=>s.c.style.display=i<n?'':'none')}
+  function seam(s,boost){const x=s.g;
+    if(s.w!==W){s.w=W;s.c.width=Math.round(W*SD);s.c.height=SH2*2*SD}
+    x.setTransform(SD,0,0,SD,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,W,SH2*2);x.translate(0,SH2);x.globalCompositeOperation=COMP;
+    const pth=new Path2D();pth.moveTo(-20,waveY(-20));for(let px=-6;px<=W+20;px+=14)pth.lineTo(px,waveY(px));
     const lg=x.createLinearGradient(0,0,W,0),sh=(t*.00008)%1;
-    lg.addColorStop(0,rgb(LAV,1));lg.addColorStop(Math.max(.01,Math.min(.99,sh)),rgb(GOLD,1));lg.addColorStop(1,rgb(ICE,1));x.strokeStyle=lg;
+    lg.addColorStop(0,rgb(LAV,1));lg.addColorStop(Math.max(.01,Math.min(.99,sh)),rgb(GOLD,1));lg.addColorStop(1,rgb(ICE,1));x.strokeStyle=lg;x.lineJoin='round';
     for(const [lw,al] of [[14,.04],[6,.1],[2.2,.32],[1,.85]]){x.lineWidth=lw;x.globalAlpha=Math.min(1,al*boost);x.stroke(pth)}
-    // искры бегут вдоль шва; при быстрой прокрутке их больше и они ярче
-    const n=Math.round(26+18*(boost-1));
-    for(let k=0;k<n;k++){const sp=.05+(k%4)*.025,px=((k*137+t*sp)%(W+60))-30,py=waveY(px,y,1)+Math.sin(t*.004+k*1.3)*7;
-      const z=1+Math.max(0,Math.sin(t*.006+k*1.7))*2.2;x.globalAlpha=Math.min(1,.55*boost);x.fillStyle=rgb(k%3?GOLD:IVORY,1);x.fillRect(px-z/2,py-z/2,z,z)}
+    // искры бегут вдоль линии; при быстрой прокрутке они ярче
+    x.globalAlpha=Math.min(1,.55*boost);
+    for(let k=0;k<34;k++){const sp=.05+(k%4)*.025,px=((k*137+t*sp)%(W+60))-30,py=waveY(px)+Math.sin(t*.004+k*1.3)*7;
+      const z=1+Math.max(0,Math.sin(t*.006+k*1.7))*2.2;x.fillStyle=rgb(k%3?GOLD:IVORY,1);x.fillRect(px-z/2,py-z/2,z,z)}
     x.globalAlpha=1;
-  }   // MIX — доли разделов на экране: фон смешивается по прокрутке
+  }  // MIX — доли разделов на экране: фон смешивается по прокрутке
   window.SPACE={warp:()=>{}};
-  window.SILK={skin:o=>{TPAL=o.pal;BGC=o.bg;BGRGB=o.bgrgb;COMP=o.light?'source-over':'lighter'},palette:p=>{TPAL=p},mix:m=>{MIX=m},regions:r=>{REG=r},pal:id=>{if(STY[id]&&target!==id){target=id;O.id=id;setTimeout(boxes,60);setTimeout(boxes,1700)}},
+  window.SILK={skin:o=>{TPAL=o.pal;BGC=o.bg;BGRGB=o.bgrgb;COMP=o.light?'source-over':'lighter';SB.style.setProperty('--seam',o.bgrgb)},palette:p=>{TPAL=p},mix:m=>{MIX=m},regions:r=>{REG=r;seamsFor(r.length-1);
+      for(let i=1;i<r.length;i++){const s=SEAMS[i-1],y=Math.round(r[i][1]);if(s.y!==y){s.y=y;s.c.style.transform=`translate3d(0,${y}px,0)`}}},pal:id=>{if(STY[id]&&target!==id){target=id;O.id=id;setTimeout(boxes,60);setTimeout(boxes,1700)}},
     bench:()=>{const r={};for(const k in STY){const t0=performance.now();for(let i=0;i<10;i++)STY[k](1);r[k]=+((performance.now()-t0)/10).toFixed(2)}return r},
     shuffle:n=>{MD.n=[6,8,5,12,7,9,10][n%7];MD.sp=(Math.random()<.5?-1:1)*(.6+Math.random()*1.4)}};
-  let last=performance.now();
+  let last=performance.now(),slow=16;
+  // Узор рисуется в свою картинку. За кадр обновляем не больше одного узора, а во время прокрутки — ещё реже:
+  // движение страницы остаётся плавным, а в медленном узоре разницы не видно.
+  function paint(b,a,e){const c=b.c;if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}
+    x=b.g;x.setTransform(D,0,0,D,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle=BGC;x.fillRect(0,0,W,H);x.globalCompositeOperation=COMP;
+    BA=Math.max(0,a-320);BB=Math.min(H,e+320);x.save();if(BA>0||BB<H){x.beginPath();x.rect(0,BA,W,BB-BA);x.clip()}STY[b.id](1);x.restore();BA=0;BB=1e5;x=X0}
+  function backdrop(now,sy){const vis=[];
+    for(let i=0;i<REG.length;i++){const id=REG[i][0],a=Math.max(0,REG[i][1]-sy),e=i+1<REG.length?Math.min(H,REG[i+1][1]-sy):H;if(e>0&&a<H&&e>a&&STY[id])vis.push({id,a,e})}
+    const free=BUF.filter(b=>!vis.some(v=>v.id===b.id));
+    for(const v of vis){v.b=BUF.find(b=>b.id===v.id);if(!v.b){v.b=free.pop();if(!v.b){const c=document.createElement('canvas');BUF.push(v.b={c,g:c.getContext('2d',{alpha:false})})}v.b.id=v.id;v.b.t=0}}
+    const gap=Math.abs(svel)>1.5?58:slow>21?30:0;let old=null,done=false;
+    const upd=v=>{paint(v.b,v.a,v.e);v.b.t=now;v.b.a=v.a;v.b.e=v.e;done=true};
+    for(const v of vis){if(!v.b.t||v.a<v.b.a-300||v.e>v.b.e+300)upd(v);else if(!old||v.b.t<old.b.t)old=v}
+    if(!done&&old&&now-old.b.t>=gap)upd(old);
+    for(const v of vis){const a=Math.round(v.a*D),h=Math.round(v.e*D)-a;if(h>0)X0.drawImage(v.b.c,0,a,cv.width,h,0,a/D,W,h/D)}}
   function frame(now){if(document.documentElement.classList.contains('alt-on')){setTimeout(()=>requestAnimationFrame(frame),250);return}   // в версиях из пасхалок свой фон
     now=now||performance.now();
     if(LOW&&now-last<31){requestAnimationFrame(frame);return}   // на слабых устройствах 30 кадров/с, на компьютере — каждый кадр
-    const dt=Math.min(100,now-last);last=now;
+    const dt=Math.min(100,now-last);last=now;slow+=(dt-slow)*.06;
     t+=dt;const fade=1-Math.exp(-dt/220),ease=1-Math.exp(-dt/120);
     if(TPAL){const kc=1-Math.exp(-dt/450);for(let i=0;i<4;i++)for(let j=0;j<3;j++)PAL[i][j]+=(TPAL[i][j]-PAL[i][j])*kc}
     smx+=(mx-smx)*ease;smy+=(my-smy)*ease;st+=(stT-st)*fade;
     x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle=BGC;x.fillRect(0,0,W,H);x.globalCompositeOperation=COMP;
     const sy=scrollY;svel+=((sy-lastSY)/Math.max(dt,1)*16-svel)*(1-Math.exp(-dt/140));lastSY=sy;
     if(REG){
-      // каждый раздел рисует свой фон только в своей полосе экрана; граница — волнистая и живая
-      for(let i=0;i<REG.length;i++){const id=REG[i][0],top=REG[i][1],bot=i+1<REG.length?REG[i+1][1]:1e6;if(bot<=-60||top>=H+60||!STY[id])continue;
-        const a=Math.max(-60,top),b=Math.min(H+60,bot),wa=top>-60,wb=bot<H+60;
-        x.save();x.beginPath();x.moveTo(-20,waveY(-20,a,wa));for(let px=0;px<=W+20;px+=20)x.lineTo(px,waveY(px,a,wa));
-        for(let px=W+20;px>=-20;px-=20)x.lineTo(px,waveY(px,b,wb));x.closePath();x.clip();STY[id](1);x.restore()}
+      X0.globalCompositeOperation='source-over';backdrop(now,sy);
       const boost=1+Math.min(1.4,Math.abs(svel)/25);
-      for(let i=1;i<REG.length;i++){const y=REG[i][1];if(y>-80&&y<H+80)seam(y,boost)}
+      for(let i=1;i<REG.length;i++){const y=REG[i][1]-sy;if(y>-400&&y<H+400)seam(SEAMS[i-1],boost)}
     }else{
       const fw=1-Math.exp(-dt/320);
       for(const k in STY){const tg=MIX?(MIX[k]||0):(k===target?1:0);WT[k]+=(tg-WT[k])*fw;if(WT[k]>.01)STY[k](WT[k])}
@@ -1987,6 +2009,7 @@ const pauseIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
   }
   requestAnimationFrame(frame);
 })();
+measureBg();{const ro=new ResizeObserver(measureBg);ro.observe($('main'));BGSECS.forEach(([,el])=>ro.observe(el))}addEventListener('resize',measureBg);document.fonts&&document.fonts.ready.then(measureBg);
 
 /* копирование почты и часы */
 $('#copy').onclick=()=>{navigator.clipboard?.writeText($('#mail').textContent);const t=$('#toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
@@ -2424,7 +2447,7 @@ $('#skinReset').onclick=()=>switchSkin('classic');
 /* Сами версии — в versions.js и versions2.js, их стили — в versions.css */
 let altStop=null;
 function renderAlt(id){const box=$('#altView'),r=document.documentElement;if(altStop){altStop();altStop=null}
-  if(!VERSIONS[id]){box.innerHTML='';r.classList.remove('alt-on');setTimeout(()=>typeof onScroll==='function'&&onScroll(),30);return}
+  if(!VERSIONS[id]){box.innerHTML='';r.classList.remove('alt-on');setTimeout(()=>{if(typeof onScroll==='function'){onScroll();measureBg()}},30);return}
   r.classList.add('alt-on');scrollTo({top:0,behavior:'instant'});altStop=mountVersion(id,box)}
 // включаем сохранённый стиль только после того, как всё объявлено
 applySkin(skinCur);renderSkins();
