@@ -868,13 +868,6 @@
   html:not(.flip) main{transition:transform 1s var(--ease)}
   html.party main{animation:party 1.2s linear infinite}
   @keyframes party{to{filter:hue-rotate(360deg)}}
-  .ufo{position:fixed;top:14vh;left:-120px;z-index:455;pointer-events:none;animation:ufo 7s ease-in-out forwards}
-  .ufo span{display:block;font-size:54px;animation:ufob 1s ease-in-out infinite}
-  .ufo i{position:absolute;left:50%;top:50px;width:90px;height:220px;transform:translateX(-50%);background:linear-gradient(rgba(166,217,234,.35),transparent);
-    clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);opacity:0;animation:beam 7s ease-in-out forwards}
-  @keyframes ufo{0%{transform:translateX(0)}45%{transform:translateX(52vw)}60%{transform:translateX(52vw) translateY(-10px)}100%{transform:translateX(115vw) translateY(-60px)}}
-  @keyframes ufob{50%{transform:translateY(-8px) rotate(-6deg)}}
-  @keyframes beam{0%,40%{opacity:0}48%,58%{opacity:1}66%,100%{opacity:0}}
   .rocket{position:fixed;bottom:-60px;z-index:455;font-size:48px;pointer-events:none;animation:rocket 3s cubic-bezier(.5,0,.8,.4) forwards}
   @keyframes rocket{to{transform:translateY(-125vh) rotate(-8deg)}}
   .comet{position:fixed;z-index:455;width:4px;height:4px;border-radius:50%;background:#fff;pointer-events:none;
@@ -1279,7 +1272,7 @@
 </div>
 
 <script src="versions.js?v=7"></script>
-<script src="versions2.js?v=7"></script>
+<script src="versions2.js?v=8"></script>
 <script>
 /* =========================================================
    ✏️  РЕДАКТИРУЙ ЗДЕСЬ — всё о вас, работы, услуги и процесс
@@ -2121,7 +2114,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
   else if(has('dvd')){dvd();egg('dvd',L('DVD-заставка запущена. Ждём, попадёт ли в угол 📀','DVD screensaver on. Will it hit the corner? 📀'))}
   else if(has('flip')){document.documentElement.classList.add('flip');setTimeout(()=>document.documentElement.classList.remove('flip'),3200);egg('flip',L('Мир перевернулся! Скоро вернём 🙃','The world is upside down! Back soon 🙃'))}
   else if(has('party')){document.documentElement.classList.add('party');starShower(50);setTimeout(()=>document.documentElement.classList.remove('party'),5000);egg('party',L('Вечеринка у звёзд! 🎉','Party among the stars! 🎉'))}
-  else if(has('ufo')){ufo();egg('ufo',L('НЛО замечено над портфолио 🛸','UFO spotted over the portfolio 🛸'))}
+  else if(has('ufo')){egg('ufo',L('Портфолио вышло в открытый космос','The portfolio is in open space'))}
   else if(has('vova')||has('pirogov')){egg('vova',L('Это я! 👋 Владимир на связи','That\'s me! 👋 Vladimir here'))}
   else if(has('houston')){rocket();egg('houston',L('Хьюстон, у нас… всё отлично 🚀','Houston, we have… everything under control 🚀'))}
   else if(has('1337')){leet();egg('leet',L('Режим 1337 включён: ты настоящий хакер','1337 mode on: you are a real hacker'))}
@@ -2365,8 +2358,6 @@ function dvd(){if($('.dvd'))return;const d=document.createElement('div');d.class
     if(hx||hy){hue=(hue+70)%360;d.style.filter=`hue-rotate(${hue}deg)`}
     if(hx&&hy)showToast(L('В УГОЛ! Ты дождался 📀','CORNER! You waited for it 📀'));
     d.style.transform=`translate(${x0}px,${y0}px)`;if(t-t0<16000)requestAnimationFrame(f);else d.remove()})(t0)}
-// НЛО пролетает над страницей
-function ufo(){const u=document.createElement('div');u.className='ufo';u.innerHTML='<span>🛸</span><i></i>';document.body.appendChild(u);setTimeout(()=>u.remove(),7000)}
 // ракета «Хьюстон»
 function rocket(){const r=document.createElement('div');r.className='rocket';r.textContent='🚀';r.style.left=(20+Math.random()*60)+'vw';document.body.appendChild(r);setTimeout(()=>r.remove(),3200)}
 // 1337: имя на первом экране по-хакерски
