@@ -315,3 +315,50 @@ button.nr-it{cursor:pointer}button.nr-it:hover{transform:rotate(0) scale(1.04);z
 .alt .ar-title h1{font-size:50px!important}.ar-title p{margin-top:12px}.ar-title ul{margin-top:6px}.ar-title li{padding:4px 12px;font-size:11px}
 .dj-me{margin-top:8px;padding:7px 22px}
 @media(max-width:760px){.alt .ar-title h1{font-size:42px!important}.ar-title li{font-size:10px}.nr-board{height:1300px}.nr-card{top:1030px;width:42vw;padding:22px 12px 18px}.nr-card b{font-size:23px}}
+
+/* ---------- заявка: одна форма, вид под каждый стиль ---------- */
+.v-ask{--ab:rgba(255,255,255,.08);--ac:#fff;--al:rgba(255,255,255,.25);--ar:10px;--bb:#fff;--bc:#111;display:grid;gap:9px;margin-top:14px;text-align:left}
+.v-ask :is(textarea,input[type=text]){display:block;width:100%;min-width:0;padding:11px 14px;border:1px solid var(--al);border-radius:var(--ar);background:var(--ab);color:var(--ac);font:inherit;font-size:16px;line-height:1.35;resize:vertical;cursor:text}
+.v-ask ::placeholder{color:var(--ac);opacity:.62}.v-ask :is(textarea,input[type=text]):focus{outline:2px solid var(--bb);outline-offset:1px}
+.v-ask button{padding:12px 20px;border:0;border-radius:var(--ar);background:var(--bb);color:var(--bc);font:inherit;font-weight:700;cursor:pointer}.v-ask button:hover{filter:brightness(1.12)}
+.v-kinds{display:flex;flex-wrap:wrap;gap:6px}.v-kinds label{cursor:pointer}.v-kinds input{position:absolute;opacity:0;pointer-events:none}.v-kinds span{display:block;padding:6px 13px;border:1px solid var(--al);border-radius:100px;font-size:14px;color:var(--ac)}.v-kinds input:checked+span{background:var(--bb);color:var(--bc);border-color:var(--bb)}.v-kinds input:focus-visible+span{outline:2px solid var(--bb);outline-offset:2px}
+/* 1337 */
+.hk-ask{--ab:#06140c;--ac:#d8ffe3;--al:#2f7a49;--ar:0;--bb:#68ff94;--bc:#021108;text-shadow:none}.hk-ask .v-kinds span{border-radius:0}
+.hk-sk,.hk-sc li{cursor:pointer}.hk-sk:hover b,.hk-sc li:hover b{color:#68ff94}.hk-sc li.done::before{content:"✓"}.hk-sc li.done b{color:#68ff94}
+/* gta */
+.ar-tower{cursor:pointer}.ar-ask{--ab:#170540;--al:#ff2bd6;--ar:0;--bb:#ffe600;--bc:#12023a;grid-template-columns:1fr auto;margin-top:4px}.ar-ask input[type=text]{font-size:12px!important;border-width:4px}.ar-ask button,.ar-again{font-size:12px!important;font-weight:400}
+.ar-again{width:100%;margin-top:10px;padding:13px;border:4px solid #ffe600;background:none;color:#ffe600;cursor:pointer}.ar-again:hover{background:#ffe600;color:#12023a}
+/* party */
+.dj-ch>div{cursor:ns-resize;touch-action:none;user-select:none;border-radius:8px}.dj-slot b{bottom:calc(var(--f,var(--v)) - 8px)!important}.dj-ch span{pointer-events:none}.dj-ch small{display:block;font-size:11px;color:#c5aebb}
+.dj-arm{pointer-events:auto!important;padding:0;border:0;cursor:pointer}.dj-ball{cursor:pointer}
+.dj-list li{padding:0!important}.dj-list li button{position:relative;display:block;width:100%;padding:6px 30px 6px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.dj-list li button:hover{background:rgba(255,241,234,.1)}.dj-list li button.on{background:#ff3c8c}.dj-list li button.on p{color:#fff}.dj-list li button i{position:absolute;right:11px;top:13px;border:6px solid transparent;border-left:10px solid #ff9d4d;border-right:0}.dj-list li button.on i{width:11px;height:12px;border:0;background:#fff}
+.dj-seq{display:flex;flex-direction:column}.dj-row{flex:1}.dj-row button{height:100%;min-height:32px}.dj-row:nth-child(6) .on{background:#b58cff!important}
+.dj-ask{--ab:rgba(255,241,234,.1);--al:rgba(255,241,234,.28);--bb:#ff3c8c;--bc:#fff;margin-top:4px}
+/* 42 */
+a.np-ad{color:#1b2140;text-decoration:none;cursor:pointer;transition:transform .2s}a.np-ad.a0{color:#efe5cf}a.np-ad:hover{transform:rotate(-1deg) scale(1.02)}.np-ad em{display:block;margin-top:.4em;font-weight:700}
+.np-sky [data-st]{cursor:pointer}.np-sky [data-st] path{transition:transform .25s;transform-box:fill-box;transform-origin:center}.np-sky [data-st].on path{transform:scale(1.7);fill:#f3c33c}.np-qa>div{cursor:pointer;transition:background .2s;border-radius:3px}.np-qa>div.on{background:rgba(224,162,67,.38);box-shadow:0 0 0 .35em rgba(224,162,67,.38)}
+.np-btns{display:flex;gap:.6em;margin-top:.5em}.np-btns button{padding:.4em 1em;border:2px solid #1b2140;background:none;color:#1b2140;font:700 1em 'Cormorant Garamond',serif;cursor:pointer}.np-btns button:hover{background:#1b2140;color:#efe5cf}
+.np-your:hover{background:none;color:#d8452b}.np-ask{--ab:#f7f0df;--ac:#1b2140;--al:#d8452b;--ar:0;--bb:#d8452b;--bc:#f7f0df;grid-template-columns:1fr auto;gap:.5em;margin-top:.5em}.np-ask input[type=text]{padding:.45em .7em;font-size:1.05em}.np-ask button{padding:.45em 1em}
+.np-pen{cursor:pointer;z-index:2}.np-pen:hover{filter:drop-shadow(-7px 9px 6px rgba(15,5,0,.45)) brightness(1.15)}.np-ink{position:absolute;inset:0;width:100%;height:100%;z-index:60;transform:translateZ(2px);pointer-events:none;mix-blend-mode:multiply;touch-action:none}.draw .np-ink{pointer-events:auto;cursor:crosshair}.draw .np-pen{transform:rotate(16deg) translateY(-14px)}.np-er[hidden]{display:none}
+/* flip */
+.br-sk,.br-steps li{cursor:pointer}.br-steps li.hit{background:#0033ff!important;color:#fff!important}.br-steps li.hit::before{content:"✓"!important;color:#ffe600!important}.br-steps li.hit>svg{transform:rotate(180deg)}
+.br-ask{--ab:#f4f1ea;--ac:#111;--al:#111;--ar:0;--bb:#111;--bc:#ffe600;grid-template-columns:1fr auto;margin:0 0 18px}.br-ask .v-kinds{grid-column:1/-1}.br-ask :is(input[type=text],.v-kinds span){border-width:4px}.br-ask .v-kinds span{border-radius:0;font-weight:700;border-style:solid}.br-ask button{font-family:'Dela Gothic One';font-weight:400}
+/* ufo */
+.hd-sys,.hd-route li{cursor:pointer}.hd-sys:hover b,.hd-route li:hover b{color:var(--g)}.hd-sys:hover i{background:rgba(255,184,77,.35)}.hd-route li.done::before{background:#fff;box-shadow:0 0 0 4px rgba(255,184,77,.5)}.hd-route li.done{border-left-color:var(--g)!important}
+.hd-ask{--ab:rgba(255,255,255,.06);--ac:#eef1f7;--al:rgba(255,255,255,.16);--ar:14px;--bb:#ffb84d;--bc:#1a1000}
+/* нуар */
+.nr-main{cursor:pointer}button.nr-clip{border:0;text-align:left;cursor:pointer;z-index:2}button.nr-clip:hover{transform:rotate(2deg) scale(1.05)}
+.nr-lens{z-index:6;cursor:grab;touch-action:none}.nr-lens:active{cursor:grabbing}.nr-secret{position:absolute;inset:0;z-index:5;pointer-events:none;clip-path:circle(0)}.nr-secret span{position:absolute;transform:translate(-50%,-50%) rotate(-6deg);padding:4px 8px;width:104px;text-align:center;font:700 22px/1 'Caveat',cursive;color:#b10d22;background:rgba(255,244,214,.82)}
+.nr-ask{--ab:#fffaf0;--ac:#141414;--al:#141414;--ar:0;--bb:#d3122a;--bc:#fff}.nr-ask .v-kinds span{border-radius:0}
+@media(max-width:760px){.br-ask,.np-ask{grid-template-columns:1fr auto}.nr-secret{display:none}.v-ask button{padding:11px 15px}}
+/* контакты в ряд, чтобы заявка помещалась рядом */
+.ar-fin{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}.ar-fin>:not(.ar-btn){grid-column:1/-1}.ar-fin .ar-btn{justify-content:center;padding:14px 6px}.ar-fin .ar-btn span{display:none}.ar-fin>p{margin:8px 0 12px}
+.dj-req{grid-template-columns:repeat(3,1fr)}.dj-req>:not(.dj-soc){grid-column:1/-1}.dj-req .dj-soc{justify-content:center;padding:10px 6px}.dj-req .dj-soc span{display:none}
+.dj-list li button{padding-block:4px}.dj-row button{min-height:27px}
+.np-ink{mix-blend-mode:normal}.np-ad{font-size:.88em!important;padding:.5em .65em!important}.np-ad em{margin-top:.2em}.np-ads{gap:.5em}.np-tab :is(th,td){padding-block:.22em}
+.np-mail{gap:0}.np-soc{padding:.3em .1em;font-size:1.1em!important}.np-your{padding:.5em .6em}.np-btns{margin-top:.35em}
+button.nr-clip{font:900 21px/1.05 'Playfair Display',serif!important;color:#1a1714!important}
+.x-np:not(.draw) .np-ink{z-index:auto}
+.np-ink{inset:auto;z-index:3;transform:none;display:none}.draw .np-ink,.x-np:has(.np-er:not([hidden])) .np-ink{display:block}.x-np:not(.draw) .np-ink{z-index:3}
+@media(max-width:760px){.s-contact .hk-soc{display:inline-block;width:calc(33.33% - 6px);margin:10px 6px 0 0;padding:12px 4px;text-align:center}.s-contact .hk-soc span{display:none}.s-contact .hk-soc b{font-size:14px}.ar-ask{grid-template-columns:1fr}.ar-fin{width:384px!important;padding:16px}}
+@media(min-width:821px){.dj-list{order:1}.dj-req{order:3}}

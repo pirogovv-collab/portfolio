@@ -23,6 +23,15 @@ const vSoc = cls => ME.socials.map(s => s.u
   : `<button class="${cls}" data-copy="${vE(s.copy)}"><b>${vE(s.t)}</b><span>${vE(s.copy)}</span></button>`).join('');
 const vLink = (p, cls, label) => `<a class="${cls}" href="${vE(p.link)}" target="_blank" rel="noopener">${label}</a>`;
 
+/* Заявка: сайт сам ничего не отправляет — открывает Telegram с готовым текстом, отправляет его сам посетитель */
+const vTgUrl = text => { const t = ME.socials.find(s => /t\.me/.test(s.u || '')); return t ? `${t.u}?text=${encodeURIComponent(text)}` : 'mailto:' + ME.email };
+const vMsg = (kind, text) => [L(`Привет, ${ME.name.split(' ')[0]}!`, `Hi ${(ME.nameEn || ME.name).split(' ')[0]}!`), kind && L(`Нужно: ${kind}.`, `I need: ${kind}.`), text].filter(Boolean).join(' ');
+const vTg = (kind, text) => { const m = vMsg(kind, text); navigator.clipboard?.writeText(m).catch(() => { }); window.open(vTgUrl(m), '_blank', 'noopener'); showToast(L('Открываю Telegram. Текст ещё и скопирован, если чат пустой', 'Opening Telegram. The text is also copied in case the chat is empty')) };
+const vAsk = (cls, btn, o = {}) => `<form class="v-ask ${cls}" novalidate>${o.kinds === false ? '' : `<div class="v-kinds">${SERVICES.map(s => `<label><input type="radio" name="kind" value="${vE(s.title)}"><span>${vE(s.title)}</span></label>`).join('')}</div>`}${o.line ? `<input type="text" name="text" maxlength="400" autocomplete="off" placeholder="${L('Что нужно сделать?', 'What do you need?')}" aria-label="${L('Что нужно сделать', 'What you need')}">` : `<textarea name="text" rows="2" maxlength="600" placeholder="${L('Что нужно сделать?', 'What do you need?')}" aria-label="${L('Что нужно сделать', 'What you need')}"></textarea>`}<button type="submit">${btn}</button></form>`;
+const vPick = (box, title) => { const i = [...box.querySelectorAll('.v-ask [name=kind]')].find(i => i.value === title); if (i) i.checked = true; box.querySelector('.v-ask [name=text]')?.focus({ preventScroll: true }) };
+// элемент, который нажимается и мышью, и с клавиатуры
+const vTap = (el, fn) => { el.setAttribute('role', 'button'); el.tabIndex = 0; el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); fn(e) } }) };
+
 /* Запуск версии: возвращает функцию остановки */
 function mountVersion(id, box) {
   const v = VERSIONS[id], ac = new AbortController(), timers = [];
@@ -46,6 +55,9 @@ function mountVersion(id, box) {
   box.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
     navigator.clipboard?.writeText(b.dataset.copy).catch(() => { }); showToast(L('Ник скопирован ✓', 'Copied ✓'));
   }));
+  c.on(box, 'submit', e => { const f = e.target.closest('.v-ask'); if (!f) return; e.preventDefault(); const t = f.elements.text.value.trim(), k = f.querySelector('[name=kind]:checked')?.value; if (!t && !k) { f.elements.text.focus(); showToast(L('Напиши пару слов, что нужно', 'Write a few words first')); return } vTg(k, t) });
+  // пока человек пишет, клавиши не листают страницы и не запускают пасхалки
+  c.on(box, 'keydown', e => { if (e.target.closest?.('.v-ask') && e.key !== 'Escape') e.stopPropagation() });
   v.init(box, c);
   return () => { alive = false; ac.abort(); timers.forEach(t => { clearTimeout(t); clearInterval(t) }) };
 }
@@ -67,7 +79,7 @@ VERSIONS.hacker = {
       ['id', `<h2>${L('Личность установлена', 'Identity confirmed')}</h2><dl>${ABOUT.map(a => `<div><dt>${vE(a.k)}</dt><dd>${vE(a.t)}</dd></div>`).join('')}</dl>`],
       ['skills', `<h2>${L('Уровень доступа', 'Access level')}</h2>${SERVICES.map(s => `<div class="hk-sk"><b>${vE(s.title)} ${s.lvl}%</b><p>${vE(s.text)}</p></div>`).join('')}`],
       ['plan', `<h2>${L('План операции', 'Operation plan')}</h2><ol>${STEPS.map(s => `<li><b>${vE(s.title)}</b><p>${vE(s.text)}</p></li>`).join('')}</ol>`],
-      ['contact', `<h2>${L('Канал открыт', 'Channel open')}</h2><p>${vE(ABOUT[6].t)}. ${vE(ABOUT[6].d)}</p>${vSoc('hk-soc')}`]];
+      ['contact', `<h2>${L('Канал открыт', 'Channel open')}</h2><p>${vE(ABOUT[6].t)}. ${vE(ABOUT[6].d)}</p>${vSoc('hk-soc')}${vAsk('hk-ask', L('Отправить в Telegram', 'Send to Telegram'))}`]];
     return `<div class="x-hk"><canvas class="hk-cv"></canvas><h1 class="v-sr">${vE(vName())}</h1>
     ${sc.map(([n, b], i) => `<article class="hk-sc s-${i ? n : 'start'}" data-s="${i}">${b}</article>`).join('')}
     <div class="hk-bot"><div class="hk-log" id="hkLog" aria-live="polite"></div><nav>${sc.map(([n], i) => `<button data-go="${i}">${vE(n)}</button>`).join('')}</nav>
@@ -112,12 +124,20 @@ VERSIONS.hacker = {
     nav.forEach((b, i) => b.onclick = () => go(i));
     const say = (t, k = '') => { const d = document.createElement('div'); d.className = k; d.innerHTML = t; log.appendChild(d); while (log.children.length > 5) log.firstChild.remove(); clearTimeout(say.t); say.t = setTimeout(() => c.alive && (log.innerHTML = ''), 9000) };
     const names = nav.map(b => b.textContent), RUN = {
-      help: () => say(names.concat(['hack', 'matrix', 'coffee', 'exit']).map(n => `<button data-cmd="${n}">${n}</button>`).join(' ')),
+      help: () => say(names.concat(['msg', 'scan', 'run', 'hack', 'matrix', 'coffee', 'exit']).map(n => `<button data-cmd="${n}">${n}</button>`).join(' ')),
       hack: () => { glitch = 1; for (let i = 0; i < 6; i++)c.wait(() => waves.push({ x: Math.random() * W, y: Math.random() * H, t: 0 }), i * 160); ['firewall… ok', 'proxy… ok', 'mainframe… ok'].forEach((x, i) => c.wait(() => say(x), i * 450)); c.wait(() => say(L('ДОСТУП ПОЛУЧЕН. Шутка, это просто портфолио', 'ACCESS GRANTED. Just kidding, it’s a portfolio'), 'hot'), 1500) },
       matrix: () => { rain = 1; say(L('проснись…', 'wake up…'), 'hot'); c.wait(() => rain = 0, 8000) }, coffee: () => say(L('☕ готово, продуктивность +42%', '☕ done, productivity +42%'), 'hot'), sudo: () => say(L('ты и так root', 'you are already root')), whoami: () => say(vE(vName())), clear: () => log.innerHTML = '', exit: () => switchSkin('classic'),
       about: () => go(0), start: () => go(0), projects: () => go(1), work: () => go(1), ls: () => say(names.join('  ')), process: () => go(P + 3), open: a => { const p = PROJECTS[(parseInt(a) || (s >= 1 && s <= P ? s : 1)) - 1]; p ? open(p.link, '_blank', 'noopener') : say(L('нет такого проекта', 'no such project'), 'err') }
     };
-    const run = raw => { let [a, b] = raw.trim().toLowerCase().split(/\s+/); if (!a) return; if ((a === 'cat' || a === 'cd') && b) a = b; const i = names.indexOf(a); if (Object.hasOwn(RUN, a) && !(a === 'open' && !b)) RUN[a](b); else if (i >= 0) go(i, true); else if (a === 'open') go(1, true); else say(L('не знаю такой команды, попробуй help', 'unknown command, try help'), 'err') };
+    // отпечаток сканируется по нажатию, шкалы запускаются заново, шаги плана выполняются
+    const decrypt = el => { const t = el.dataset.t || (el.dataset.t = el.textContent); let n = 0; const f = () => { n += Math.max(1, t.length / 16); el.textContent = [...t].map((x, i) => i < n || x === ' ' ? x : CH[10 + Math.random() * (CH.length - 10) | 0]).join(''); if (n < t.length) c.wait(f, 40); else el.textContent = t }; f() };
+    const scanId = () => { go(P + 1, true); glitch = .5; arts[P + 1].querySelectorAll('dd').forEach((d, i) => c.wait(() => decrypt(d), i * 110)); say(L('сканирую отпечаток…', 'scanning fingerprint…')); c.wait(() => say(L('совпадение 100%', 'match 100%'), 'hot'), 1000) };
+    c.on(cv, 'pointerdown', () => { if (s === P + 1) scanId(); if (s === P + 2) since = 0 });
+    arts[P + 2].querySelectorAll('.hk-sk').forEach((e, i) => vTap(e, () => { go(N - 1); vPick(box, vT(SERVICES[i].title)) }));
+    const jobs = [...arts[P + 3].querySelectorAll('li')], job = i => { const e = jobs[i]; if (!e) return; e.classList.toggle('done'); waves.push({ x: W * .72, y: H * .44, t: 0 }); if (e.classList.contains('done')) say(`[${i + 1}/${jobs.length}] ${vE(STEPS[i].title)}… ok`); if (jobs.every(x => x.classList.contains('done'))) { glitch = .6; say(L('операция завершена, осталось написать: msg привет', 'operation complete, now write: msg hello'), 'hot') } };
+    jobs.forEach((e, i) => vTap(e, () => job(i)));
+    Object.assign(RUN, { msg: () => { go(N - 1); vPick(box) }, scan: scanId, run: () => { go(P + 3, true); jobs.forEach((e, i) => { e.classList.remove('done'); c.wait(() => job(i), 500 + i * 550) }) } });
+    const run = raw => { const m = raw.match(/^\s*msg\s+(\S[\s\S]*)/i); if (m) return vTg('', m[1].trim()); let [a, b] = raw.trim().toLowerCase().split(/\s+/); if (!a) return; if ((a === 'cat' || a === 'cd') && b) a = b; const i = names.indexOf(a); if (Object.hasOwn(RUN, a) && !(a === 'open' && !b)) RUN[a](b); else if (i >= 0) go(i, true); else if (a === 'open') go(1, true); else say(L('не знаю такой команды, попробуй help', 'unknown command, try help'), 'err') };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { run(inp.value); inp.value = '' } });
     log.addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) run(b.dataset.cmd) });
     c.on(window, 'keydown', e => { if (e.target.closest?.('input')) return; if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(s + 1) } if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(s - 1) } });
@@ -171,7 +191,7 @@ VERSIONS.arcade = {
       ${at(AR.skills, 440, 800, 'ar-sign', L('НАВЫКИ', 'SKILLS'))}
       ${SERVICES.map((s, i) => at(AR.skills + i * 280, 0, 220, 'ar-tower', `<b>${s.lvl}</b><div class="ar-wins">${Array.from({ length: 40 }, (_, k) => `<i class="${k >= 40 - s.lvl * .4 ? 'on' : ''}"></i>`).join('')}</div><p>${vE(s.title)}</p>`)).join('')}
       ${STEPS.map((s, i) => at(AR.steps + i * 290, 0, 290, 'ar-stair s' + i, `<b>${i + 1}. ${vE(s.title)}</b><p>${vE(s.text)}</p>`)).join('')}
-      ${at(AR.end, 60, 620, 'ar-fin', `<b>${L('УРОВЕНЬ ПРОЙДЕН', 'LEVEL CLEAR')}</b><p id="arRes">${L('Следующий уровень — твой проект', 'Next level — your project')}</p>${vSoc('ar-btn')}`)}
+      ${at(AR.end, 60, 620, 'ar-fin', `<b>${L('УРОВЕНЬ ПРОЙДЕН', 'LEVEL CLEAR')}</b><p id="arRes">${L('Следующий уровень — твой проект', 'Next level — your project')}</p>${vSoc('ar-btn')}${vAsk('ar-ask', L('В TELEGRAM', 'TELEGRAM'), { line: 1, kinds: false })}<button class="ar-again" id="arAgain">${L('↻ Играть ещё раз', '↻ Play again')}</button>`)}
     </div><canvas class="ar-fg"></canvas>
     <div class="ar-top"><span>✦ <b id="arC">0</b></span><nav>${zones.map(([k, n]) => `<button data-z="${k}">${n}</button>`).join('')}</nav><span id="arT">0:00</span></div>
     <div class="ar-pad"><button data-k="L" aria-label="${L('Влево', 'Left')}">◀</button><button data-k="R" aria-label="${L('Вправо', 'Right')}">▶</button><button data-k="J" aria-label="${L('Прыжок', 'Jump')}">▲</button></div></div>`;
@@ -189,6 +209,10 @@ VERSIONS.arcade = {
     const fact = i => { const f = q(`[data-fact="${i}"]`), b = q(`[data-cube="${i}"]`); if (f.classList.contains('on')) return; f.classList.add('on'); b.classList.add('hit'); coins += 5; spark(cubes[i].x + 28, 200, '#ffe600'); score() };
     const score = () => q('#arC').textContent = coins, spark = (x, y, col) => { for (let i = 0; i < 12; i++)parts.push({ x, y, vx: (Math.random() - .5) * 8, vy: 2 + Math.random() * 6, l: 1, col }) };
     box.querySelectorAll('[data-cube]').forEach(b => b.onclick = () => fact(+b.dataset.cube));
+    // башни умений: окна загораются снизу вверх, когда подойдёшь или нажмёшь
+    const towers = [...box.querySelectorAll('.ar-tower')], lit = new Set(), tower = i => { const w = [...towers[i].querySelectorAll('i')], on = Math.round(SERVICES[i].lvl * .4), b = towers[i].querySelector('b'); w.forEach(x => x.classList.remove('on')); for (let k = 0; k < on; k++)c.wait(() => { w[39 - k].classList.add('on'); b.textContent = Math.round((k + 1) / on * SERVICES[i].lvl) }, k * 28); spark(AR.skills + i * 280 + 110, 330, '#00f0ff'); if (!lit.has(i)) { lit.add(i); coins += 3; score() } };
+    towers.forEach((e, i) => vTap(e, () => tower(i)));
+    q('#arAgain').onclick = e => { e.currentTarget.blur(); G.forEach(m => m.got = 0); bugs.forEach(b => { b.dead = 0; b.x = b.x0 }); box.querySelectorAll('.ar-fact.on,.ar-cube.hit').forEach(x => x.classList.remove('on', 'hit')); lit.clear(); coins = 0; t0 = 0; done = false; score(); q('#arT').textContent = '0:00'; q('#arRes').textContent = L('Следующий уровень — твой проект', 'Next level — your project'); Object.assign(P, { x: 120, y: 0, vx: 0, vy: 0, face: 1, hurt: 0 }); cam = 0 };
     const ZX = { start: 120, about: AR.about - 70, works: AR.works + 40, skills: AR.skills - 40, steps: AR.steps - 80, end: AR.end + 40 };
     box.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { P.x = ZX[b.dataset.z]; P.y = 0; P.vx = P.vy = 0; cam = Math.max(0, P.x - bg.W / S * .35); b.blur() });
     const map = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'J', ' ': 'J', a: 'L', d: 'R', w: 'J', ф: 'L', в: 'R', ц: 'J' };
@@ -231,6 +255,7 @@ VERSIONS.arcade = {
       P.y += P.vy * k; P.air = true; for (const b of solids) if (over(b)) { if (P.vy > 0) { P.y = b.y - P.h - .01; P.vy = -1; if (b.i !== undefined) fact(b.i) } else { P.y = b.y + b.h; P.vy = 0; P.air = false } } if (P.y <= 0) { P.y = 0; P.vy = 0; P.air = false }
       for (const m of G) if (!m.got && Math.abs(m.x - P.x) < 30 && Math.abs(m.y - P.y - 25) < 40) { m.got = 1; coins++; score(); spark(m.x, m.y, '#00f0ff') }
       for (const b of bugs) { if (b.dead) { b.dead += k; continue } b.x += b.v * k; if (Math.abs(b.x - b.x0) > b.r) { b.v = -Math.sign(b.x - b.x0) * Math.abs(b.v) } if (Math.abs(b.x - P.x) < 32 && P.y < 24) { if (P.vy < -1) { b.dead = 1; P.vy = 8; coins += 3; score(); spark(b.x, 20, '#ff5d4d'); if (!bugs.said) { bugs.said = 1; showToast(L('Баг исправлен! +3 ✦', 'Bug fixed! +3 ✦')) } } else if (P.hurt <= 0) { P.vx = Math.sign(P.x - b.x || 1) * 9; P.vy = 6; P.hurt = 50 } } }
+      towers.forEach((_, i) => { if (!lit.has(i) && Math.abs(P.x - AR.skills - i * 280 - 110) < 90) tower(i) });
       if (P.hurt > 0) P.hurt -= k; near = null; PROJECTS.forEach((p, i) => { const x = AR.works + i * 680; const on = P.x > x - 20 && P.x < x + 580; if (on) near = i; q(`[data-cab="${i}"]`).classList.toggle('near', on) });
       if (!done && P.x > AR.end) { done = true; const s = Math.max(1, (performance.now() - (t0 || performance.now())) / 1000 | 0); q('#arRes').textContent = L(`Время ${s} с · кристаллы ${coins}. Следующий уровень — твой проект`, `Time ${s}s · crystals ${coins}. Next level — your project`); for (let i = 0; i < 6; i++)c.wait(() => spark(AR.end + Math.random() * 600, 260 + Math.random() * 160, ['#ffe600', '#ff2bd6', '#00f0ff'][i % 3]), i * 140) }
       if (t0 && !done) { const s = (performance.now() - t0) / 1000 | 0; q('#arT').textContent = `${s / 60 | 0}:${vNum(s % 60)}` }
@@ -247,40 +272,51 @@ VERSIONS.arcade = {
 };
 
 /* ========================= ДИСКО: пульт диджея ========================= */
-const DJ_ROWS = [['kick', 'KICK'], ['clap', 'CLAP'], ['hat', 'HAT'], ['bass', 'BASS']];
+const DJ_ROWS = [['kick', 'KICK'], ['clap', 'CLAP'], ['hat', 'HAT'], ['bass', 'BASS'], ['lead', 'LEAD']];
 VERSIONS.disco = {
   html() {
-    const deck = (p, i) => `<article class="dj-deck" data-deck="${i}"><div class="dj-plat"><div class="dj-rec" data-rec="${i}"><div class="dj-lab" style="background-image:url(${p.image || ''})"></div></div><div class="dj-arm"></div></div><div class="dj-info"><b>${vE(p.title)}</b><p>${vE(p.text)}</p>${vLink(p, 'dj-go', L('Открыть сайт', 'Open site'))}</div></article>`;
+    const deck = (p, i) => `<article class="dj-deck" data-deck="${i}"><div class="dj-plat"><div class="dj-rec" data-rec="${i}"><div class="dj-lab" style="background-image:url(${p.image || ''})"></div></div><button class="dj-arm" data-arm="${i}" aria-label="${L('Игла: включить', 'Needle: play')} ${vE(p.title)}"></button></div><div class="dj-info"><b>${vE(p.title)}</b><p>${vE(p.text)}</p>${vLink(p, 'dj-go', L('Открыть сайт', 'Open site'))}</div></article>`;
     return `<div class="x-dj"><canvas class="dj-bg"></canvas><div class="dj-head"><h1>${vE(vName()).replace(' ', '<canvas class="dj-ball" aria-hidden="true"></canvas> ')}</h1><dl class="dj-me"><div><dt>${L('Обо мне', 'About me')}</dt><dd>${vE(ME.role)}</dd></div>${[1, 2, 4, 5].map(i => `<div><dt>${vE(ABOUT[i].k)}</dt><dd>${vE(ABOUT[i].t)}</dd></div>`).join('')}</dl></div>
     <div class="dj-desk">${deck(PROJECTS[0], 0)}
-      <div class="dj-mix"><button class="dj-play" id="djPlay"><i></i><span>PLAY</span></button><div class="dj-ch">${SERVICES.map(s => `<div><em>${s.lvl}</em><i class="dj-slot" style="--v:${s.lvl}%"><b></b></i><span>${vE(s.title)}</span></div>`).join('')}</div>
+      <div class="dj-mix"><button class="dj-play" id="djPlay"><i></i><span>PLAY</span></button><div class="dj-ch">${SERVICES.map((s, i) => `<div data-fad="${i}" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.lvl}" aria-label="${L('Громкость', 'Volume')}: ${[L('ударные', 'drums'), L('хэт', 'hat'), L('мелодия', 'melody')][i]}"><em>${s.lvl}</em><i class="dj-slot" style="--v:${s.lvl}%;--f:${s.lvl}%"><b></b></i><span>${vE(s.title)}<small>${[L('ударные', 'drums'), L('хэт', 'hat'), L('мелодия', 'melody')][i]}</small></span></div>`).join('')}</div>
       <label class="dj-x"><span>A</span><input type="range" id="djX" min="0" max="100" value="0" aria-label="${L('Кроссфейдер: выбрать проект', 'Crossfader: pick a project')}"><span>B</span></label>
       <label class="dj-bpm"><span>BPM <b id="djB">118</b></span><input type="range" id="djBpm" min="84" max="150" value="118" aria-label="BPM"></label></div>
       ${deck(PROJECTS[1] || PROJECTS[0], 1)}</div>
-    <div class="dj-low"><div class="dj-list"><b>${L('Сет-лист', 'Set list')}</b><ol>${STEPS.map(s => `<li title="${vE(s.text)}"><span>${vE(s.title)}</span><p>${vE(s.text)}</p></li>`).join('')}</ol></div>
+    <div class="dj-low"><div class="dj-list"><b>${L('Сет-лист', 'Set list')}</b><ol>${STEPS.map((s, i) => `<li><button data-set="${i}" aria-pressed="false"><i></i><span>${vE(s.title)}</span><p>${vE(s.text)}</p></button></li>`).join('')}</ol></div>
       <div class="dj-seq"><div class="dj-sh"><b>${L('Собери свой бит', 'Build your beat')}</b><button id="djRnd">${L('случайный', 'random')}</button><button id="djClr">${L('очистить', 'clear')}</button></div>${DJ_ROWS.map(([k, n], r) => `<div class="dj-row"><span>${n}</span>${Array.from({ length: 16 }, (_, i) => `<button data-r="${r}" data-s="${i}" aria-label="${n} ${i + 1}" aria-pressed="false"></button>`).join('')}</div>`).join('')}</div>
-      <div class="dj-req"><b>${L('Заказать трек', 'Request a track')}</b>${vSoc('dj-soc')}</div></div></div>`;
+      <div class="dj-req"><b>${L('Заказать трек', 'Request a track')}</b>${vSoc('dj-soc')}${vAsk('dj-ask', L('Заказать в Telegram', 'Request on Telegram'))}</div></div></div>`;
   },
   init(box, c) {
-    const q = s => box.querySelector(s); let A = null, out = null, on = false, step = 0, next = 0, bpm = 118, x = 0, pulse = 0, noise = null; const marks = [];
-    const PAT = [[1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1], [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1], [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0]], pads = [...box.querySelectorAll('[data-r]')], NOTE = [[55, 55, 65.4, 82.4], [49, 73.4, 58.3, 65.4]];
+    const q = s => box.querySelector(s); let A = null, out = null, on = false, step = 0, next = 0, bpm = 118, x = 0, pulse = 0, noise = null, bus = []; const marks = [], vol = SERVICES.map(s => s.lvl);
+    const PAT = [[1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1], [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1], [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0], [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0]], pads = [...box.querySelectorAll('[data-r]')], NOTE = [[55, 55, 65.4, 82.4], [49, 73.4, 58.3, 65.4]];
     const paint = () => pads.forEach(b => { const v = PAT[b.dataset.r][b.dataset.s]; b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', !!v) }); paint();
-    const boot = () => { if (A) return; A = new (window.AudioContext || window.webkitAudioContext)(); out = A.createDynamicsCompressor(); const m = A.createGain(); m.gain.value = .5; out.connect(m).connect(A.destination); noise = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = Math.random() * 2 - 1 };
-    const env = (t, v, d) => { const g = A.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); g.connect(out); return g };
-    const hiss = (t, type, f, v, d) => { const s = A.createBufferSource(), b = A.createBiquadFilter(); s.buffer = noise; b.type = type; b.frequency.value = f; s.connect(b).connect(env(t, v, d)); s.start(t, Math.random() * .5, d) };
+    const boot = () => { if (A) return; A = new (window.AudioContext || window.webkitAudioContext)(); out = A.createDynamicsCompressor(); const m = A.createGain(); m.gain.value = .5; out.connect(m).connect(A.destination); noise = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = Math.random() * 2 - 1; bus = vol.map(v => { const n = A.createGain(); n.gain.value = v / 60; n.connect(out); return n }) };
+    const env = (t, v, d, k = -1) => { const g = A.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); g.connect(k < 0 ? out : bus[k]); return g };
+    const hiss = (t, type, f, v, d, k) => { const s = A.createBufferSource(), b = A.createBiquadFilter(); s.buffer = noise; b.type = type; b.frequency.value = f; s.connect(b).connect(env(t, v, d, k)); s.start(t, Math.random() * .5, d) };
     const hit = (r, t, i = 0) => {
-      if (r === 0) { const o = A.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); o.connect(env(t, 1, .32)); o.start(t); o.stop(t + .34) }
-      if (r === 1) { hiss(t, 'bandpass', 1500, .7, .16); hiss(t + .012, 'bandpass', 1900, .4, .12) } if (r === 2) hiss(t, 'highpass', 8000, .32, .05);
-      if (r === 3) { const o = A.createOscillator(), f = A.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = NOTE[x > .5 ? 1 : 0][(i / 4 | 0) % 4]; f.type = 'lowpass'; f.Q.value = 9; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(160, t + .18); o.connect(f).connect(env(t, .4, .22)); o.start(t); o.stop(t + .24) }
+      if (r === 0) { const o = A.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); o.connect(env(t, 1, .32, 0)); o.start(t); o.stop(t + .34) }
+      if (r === 1) { hiss(t, 'bandpass', 1500, .7, .16, 0); hiss(t + .012, 'bandpass', 1900, .4, .12, 0) } if (r === 2) hiss(t, 'highpass', 8000, .32, .05, 1);
+      if (r === 3) { const o = A.createOscillator(), f = A.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = NOTE[x > .5 ? 1 : 0][(i / 4 | 0) % 4]; f.type = 'lowpass'; f.Q.value = 9; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(160, t + .18); o.connect(f).connect(env(t, .4, .22, 2)); o.start(t); o.stop(t + .24) }
+      if (r === 4) for (const m of [1, 2.01]) { const o = A.createOscillator(); o.type = m > 1 ? 'sine' : 'triangle'; o.frequency.value = [440, 523.3, 659.3, 392, 587.3, 784, 523.3, 659.3][(i * 3 + (i >> 2)) % 8] * m * (x > .5 ? .89 : 1); o.connect(env(t, m > 1 ? .1 : .3, .34, 2)); o.start(t); o.stop(t + .36) }
     };
-    c.every(() => { if (!on) return; while (next < A.currentTime + .14) { for (let r = 0; r < 4; r++)if (PAT[r][step]) hit(r, next, step); marks.push([next, step, PAT[0][step]]); next += 60 / bpm / 4; step = (step + 1) % 16 } }, 30);
+    c.every(() => { if (!on) return; while (next < A.currentTime + .14) { for (let r = 0; r < 5; r++)if (PAT[r][step]) hit(r, next, step); marks.push([next, step, PAT[0][step]]); next += 60 / bpm / 4; step = (step + 1) % 16 } }, 30);
     const play = v => { boot(); A.resume(); on = v; q('.x-dj').classList.toggle('on', on); q('#djPlay span').textContent = on ? 'STOP' : 'PLAY'; if (on) { step = 0; next = A.currentTime + .06; marks.length = 0 } else pads.forEach(b => b.classList.remove('now')) };
     q('#djPlay').onclick = () => play(!on); c.end(() => { on = false; A && A.close() });
-    pads.forEach(b => b.onclick = () => { const r = +b.dataset.r, s = +b.dataset.s; PAT[r][s] ^= 1; paint(); boot(); A.resume(); if (PAT[r][s] && !on) hit(r, A.currentTime + .02, s) });
-    q('#djRnd').onclick = () => { const pr = [.2, .14, .45, .36]; PAT.forEach((r, i) => r.forEach((_, s) => r[s] = +(Math.random() < pr[i] || (i === 0 && s % 4 === 0) || (i === 1 && s % 8 === 4)))); paint(); if (!on) play(true) };
-    q('#djClr').onclick = () => { PAT.forEach(r => r.fill(0)); paint() };
+    pads.forEach(b => b.onclick = () => { const r = +b.dataset.r, s = +b.dataset.s; PAT[r][s] ^= 1; mark(-1); paint(); boot(); A.resume(); if (PAT[r][s] && !on) hit(r, A.currentTime + .02, s) });
+    q('#djRnd').onclick = () => { mark(-1); const pr = [.2, .14, .45, .36, .2]; PAT.forEach((r, i) => r.forEach((_, s) => r[s] = +(Math.random() < pr[i] || (i === 0 && s % 4 === 0) || (i === 1 && s % 8 === 4)))); paint(); if (!on) play(true) };
+    q('#djClr').onclick = () => { mark(-1); PAT.forEach(r => r.fill(0)); paint() };
     q('#djBpm').oninput = e => { bpm = +e.target.value; q('#djB').textContent = bpm };
     const fade = v => { x = v; q('#djX').value = v * 100; box.querySelectorAll('[data-deck]').forEach((d, i) => d.classList.toggle('live', i === (x > .5 ? 1 : 0))) }; q('#djX').oninput = e => fade(e.target.value / 100); fade(0);
+    // сет-лист: у каждого этапа свой готовый бит, от спокойного к полному
+    const bits = t => t.split(' ').map(r => [...r].map(Number)), SETS = [[92, '1000000010000000 0000000000000000 0010001000100010 0000000000000000 1000001000100000'], [104, '1000001010000000 0000100000001000 0010001000100011 1000000010010000 0000001000000100'], [118, '1000100010001000 0000100000001000 0010001000100110 1001001001001010 1000000100100000'], [128, '1000100010001010 0000100000001001 1010101010101011 1001001010010110 1001001010010010']];
+    const sets = [...box.querySelectorAll('[data-set]')], mark = k => sets.forEach((b, i) => { b.classList.toggle('on', i === k); b.setAttribute('aria-pressed', i === k) }), setBpm = v => { bpm = v; q('#djBpm').value = v; q('#djB').textContent = v };
+    sets.forEach((b, i) => b.onclick = () => { if (b.classList.contains('on') && on) { play(false); mark(-1); return } const [v, t] = SETS[i % 4]; bits(t).forEach((r, k) => r.forEach((n, j) => PAT[k][j] = n)); setBpm(v); paint(); mark(i); if (!on) play(true) });
+    // ползунки: громкость дорожек. Цифра сверху — уровень умения, она не меняется
+    box.querySelectorAll('[data-fad]').forEach(e => { const k = +e.dataset.fad, sl = e.querySelector('.dj-slot'); let hold = false; const set = v => { vol[k] = Math.max(0, Math.min(100, v)); sl.style.setProperty('--f', vol[k] + '%'); e.setAttribute('aria-valuenow', Math.round(vol[k])); if (bus[k]) bus[k].gain.setTargetAtTime(vol[k] / 60, A.currentTime, .02) }, from = ev => { const b = sl.getBoundingClientRect(); set((b.bottom - ev.clientY) / b.height * 100) };
+      e.addEventListener('pointerdown', ev => { hold = true; e.setPointerCapture(ev.pointerId); from(ev) }); e.addEventListener('pointermove', ev => hold && from(ev));['pointerup', 'pointercancel'].forEach(n => e.addEventListener(n, () => hold = false)); e.addEventListener('keydown', ev => { const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[ev.key]; if (d) { ev.preventDefault(); set(vol[k] + d) } }) });
+    // игла включает и выключает свою пластинку, шар даёт вспышку и меняет цвета
+    box.querySelectorAll('[data-arm]').forEach(b => b.onclick = () => { const i = +b.dataset.arm, live = i === (x > .5 ? 1 : 0); if (on && live) play(false); else { fade(i); if (!on) play(true) } });
+    q('.dj-ball').onclick = () => { pulse = 2.2; cols.push(cols.shift()) };
     // пластинки: крутятся под бит, можно скретчить
     const recs = [...box.querySelectorAll('[data-rec]')].map((el, i) => {
       const R = { el, a: i * 40, v: 0, drag: null }; const ang = e => { const r = el.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI };
