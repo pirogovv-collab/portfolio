@@ -1,7 +1,7 @@
 /* =========================================================================
    ВЕРСИИ САЙТА ИЗ ПАСХАЛОК
    Каждая версия — отдельный сайт со своей механикой, а не перекраска:
-   hacker — рабочий стол с окнами · arcade — платформер · disco — пульт диджея
+   hacker — экран из живых символов · arcade — платформер · disco — пульт диджея
    Остальные четыре — в versions2.js. Данные берутся из ME, PROJECTS, SERVICES, STEPS, ABOUT (index.html).
 
    Версия = { html(), init(box, c) }. Через c вешаются события, таймеры и анимации:
@@ -56,96 +56,88 @@ function vCanvas(cv, c, after) {
   fit(); c.on(window, 'resize', fit); return o;
 }
 
-/* ========================= ХАКЕР: рабочий стол ========================= */
+/* ========================= ХАКЕР: экран из живых символов =========================
+   Весь экран — сетка символов. У каждой сцены своя «карта яркости» (имя, скриншот, отпечаток…),
+   при переходе символы рассыпаются и складываются в следующую картинку. */
 VERSIONS.hacker = {
   html() {
-    const W = (id, title, body) => `<section class="hk-win" data-win="${id}"><div class="hk-head"><span>${title}</span><button data-close="${id}" aria-label="${L('Закрыть окно', 'Close window')}">×</button></div><div class="hk-body">${body}</div></section>`;
-    const apps = [['term', '>_', L('терминал', 'terminal')], ['files', '▤', L('проекты', 'projects')], ['about', '☰', 'about.txt'], ['mon', '◫', L('система', 'system')], ['plan', '⌁', L('процесс', 'process')], ['net', '◎', L('связь', 'contact')]];
-    return `<div class="x-hk"><canvas class="hk-bg"></canvas><h1 class="hk-name">${vE(vName())}</h1>
-    <nav class="hk-icons">${apps.map(([id, ic, n]) => `<button data-open="${id}"><i>${ic}</i>${n}</button>`).join('')}</nav>
-    ${W('term', 'root@pirogov: ~', `<div class="hk-out" id="hkOut" aria-live="polite"></div><label class="hk-in"><span>root@pirogov:~$</span><input id="hkIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${L('Команда', 'Command')}" placeholder="help"></label>`)}
-    ${W('files', `~/projects — ${PROJECTS.length} ${L('объекта', 'items')}`, PROJECTS.map((p, i) => `<article class="hk-file"><a href="${vE(p.link)}" target="_blank" rel="noopener" style="background-image:url(${p.image || ''})" aria-label="${vE(p.title)}"></a><div><b>${vE(p.title)}.exe</b><p>${vE(p.text)}</p>${vLink(p, 'hk-run', L('[ запустить ]', '[ run ]'))}</div></article>`).join(''))}
-    ${W('about', 'about.txt', ABOUT.map(a => `<div class="hk-kv"><span>${vE(a.k)}</span><p><b>${vE(a.t)}</b><br><i>${vE(a.d)}</i></p></div>`).join(''))}
-    ${W('mon', L('монитор системы', 'system monitor'), `<canvas class="hk-graph"></canvas>${SERVICES.map(s => `<div class="hk-load"><span>${vE(s.title)}</span><i><b style="width:${s.lvl}%"></b></i><em>${s.lvl}%</em></div>`).join('')}`)}
-    ${W('plan', 'process.log', STEPS.map((s, i) => `<div class="hk-step"><span>0${i + 1}:00</span><p><b>${vE(s.title)}</b><br><i>${vE(s.text)}</i></p></div>`).join(''))}
-    ${W('net', L('открытые порты', 'open ports'), `<div class="hk-net">${vSoc('hk-soc')}</div>`)}
-    <div class="hk-task">${apps.map(([id, ic, n]) => `<button data-task="${id}">${ic} <span>${n}</span></button>`).join('')}<time id="hkTime"></time></div></div>`;
+    const sc = [
+      ['start', `<p class="hk-role">${vE(ME.role)}</p><p>${matchMedia('(pointer:coarse),(max-width:760px)').matches ? L('Касайся экрана. Дальше — свайп или команды внизу.', 'Touch the screen. Next: swipe or the commands below.') : L('Води мышкой, кликай по экрану. Дальше — колесо, стрелки или команды внизу.', 'Move the mouse, click the screen. Next: wheel, arrows or the commands below.')}</p>`],
+      ...PROJECTS.map(p => [p.title.toLowerCase(), `<h2>${vE(p.title)}</h2><p>${vE(p.text)}</p><p class="hk-dim">${vE(p.cat)} / ${p.year}</p>${vLink(p, 'hk-go', L('Открыть сайт', 'Open site'))}<p class="hk-dim hk-tip">${L('наведи на картинку — она расшифруется', 'hover the picture to decrypt it')}</p>`]),
+      ['id', `<h2>${L('Личность установлена', 'Identity confirmed')}</h2><dl>${ABOUT.map(a => `<div><dt>${vE(a.k)}</dt><dd>${vE(a.t)}</dd></div>`).join('')}</dl>`],
+      ['skills', `<h2>${L('Уровень доступа', 'Access level')}</h2>${SERVICES.map(s => `<div class="hk-sk"><b>${vE(s.title)} ${s.lvl}%</b><p>${vE(s.text)}</p></div>`).join('')}`],
+      ['plan', `<h2>${L('План операции', 'Operation plan')}</h2><ol>${STEPS.map(s => `<li><b>${vE(s.title)}</b><p>${vE(s.text)}</p></li>`).join('')}</ol>`],
+      ['contact', `<h2>${L('Канал открыт', 'Channel open')}</h2><p>${vE(ABOUT[6].t)}. ${vE(ABOUT[6].d)}</p>${vSoc('hk-soc')}`]];
+    return `<div class="x-hk"><canvas class="hk-cv"></canvas><h1 class="v-sr">${vE(vName())}</h1>
+    ${sc.map(([n, b], i) => `<article class="hk-sc s-${n}" data-s="${i}">${b}</article>`).join('')}
+    <div class="hk-bot"><div class="hk-log" id="hkLog" aria-live="polite"></div><nav>${sc.map(([n], i) => `<button data-go="${i}">${vE(n)}</button>`).join('')}</nav>
+    <label class="hk-in"><span>root@pirogov:~$</span><input id="hkIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${L('Команда', 'Command')}" placeholder="help"></label></div></div>`;
   },
   init(box, c) {
-    const root = box.querySelector('.x-hk'), wins = {}, $$ = s => box.querySelector(s);
-    root.querySelectorAll('.hk-win').forEach(w => wins[w.dataset.win] = w);
-    let z = 10;
-    const marks = () => Object.keys(wins).forEach(k => { const t = $$(`[data-task="${k}"]`); t.classList.toggle('on', wins[k].classList.contains('open')); t.classList.toggle('top', +wins[k].style.zIndex === z && wins[k].classList.contains('open')) });
-    const show = id => { const w = wins[id]; w.classList.add('open'); w.style.zIndex = ++z; Object.values(wins).forEach(x => x.classList.toggle('front', x === w)); marks(); if (id === 'term' && !c.phone()) $$('#hkIn').focus({ preventScroll: true }) };
-    const hide = id => { wins[id].classList.remove('open'); const rest = Object.values(wins).filter(w => w.classList.contains('open')).sort((a, b) => b.style.zIndex - a.style.zIndex)[0]; if (rest) show(rest.dataset.win); marks() };
-    // раскладка окон: терминал слева, проекты и монитор справа, остальные — поверх
-    const place = () => {
-      if (c.phone()) { Object.values(wins).forEach(w => w.style.cssText = `z-index:${w.style.zIndex}`); return }
-      const W = innerWidth, H = innerHeight - 58, l = 124, g = 18, right = Math.max(400, Math.min(560, W * .36)), tw = W - l - right - g * 2;
-      const set = (id, x, y, w, h) => Object.assign(wins[id].style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-      set('term', l, g, tw, H * .74); set('files', l + tw + g, g, right, H * .58); set('mon', l + tw + g, g * 2 + H * .58, right, H * .42 - g * 3);
-      set('about', l + tw * .3, H * .14, Math.min(560, W * .5), Math.min(H * .74, 540)); set('plan', l + tw * .2, H * .22, Math.min(560, W * .5), Math.min(H * .62, 440)); set('net', l + tw * .45, H * .3, Math.min(460, W * .5), 310);
-    };
-    place(); c.on(window, 'resize', place);
-    ['mon', 'files', 'term'].forEach(show);
-    root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => show(b.dataset.open));
-    root.querySelectorAll('[data-close]').forEach(b => b.onclick = e => { e.stopPropagation(); hide(b.dataset.close) });
-    root.querySelectorAll('[data-task]').forEach(b => b.onclick = () => { const id = b.dataset.task; b.classList.contains('top') && !c.phone() ? hide(id) : show(id) });
-    Object.values(wins).forEach(w => {
-      w.addEventListener('pointerdown', () => { if (+w.style.zIndex !== z) { w.style.zIndex = ++z; marks() } });
-      const h = w.querySelector('.hk-head'); let d = null;
-      h.addEventListener('pointerdown', e => { if (c.phone() || e.target.closest('button')) return; h.setPointerCapture(e.pointerId); d = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop] });
-      h.addEventListener('pointermove', e => { if (!d) return; w.style.left = Math.max(-w.offsetWidth + 90, Math.min(innerWidth - 90, e.clientX - d[0])) + 'px'; w.style.top = Math.max(0, Math.min(innerHeight - 100, e.clientY - d[1])) + 'px' });
-      ['pointerup', 'pointercancel'].forEach(ev => h.addEventListener(ev, () => d = null));
-    });
-    const clock = () => $$('#hkTime').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); clock(); c.every(clock, 1000);
-
-    // --- терминал: всё печатается через одну очередь, поэтому ответы не перемешиваются
-    const out = $$('#hkOut'), inp = $$('#hkIn'), queue = []; let busy = false;
-    const pump = () => { if (busy) return; const q = queue.shift(); if (!q) return; busy = true; const d = document.createElement('div'); d.className = 'l-' + q.k; d.innerHTML = q.t; out.appendChild(d); out.scrollTop = 1e6; q.fn && q.fn(d); c.wait(() => { busy = false; pump() }, q.ms ?? 45) };
-    const say = (t, k = 'o', ms, fn) => { queue.push({ t, k, ms, fn }); pump() };
-    say('VP-OS 13.37 ' + L('— загрузка', '— booting'), 'm', 220); say(L('[ ok ] ядро · [ ok ] графика · [ ok ] кофе', '[ ok ] kernel · [ ok ] graphics · [ ok ] coffee'), 'm', 260);
-    say(L('Привет! Я ', 'Hi! I am ') + vE(vName()) + ' — ' + vE(ME.role.toLowerCase()) + '.', 'b', 160);
-    say(L('Введи команду или нажми на неё:', 'Type a command or tap one:'), 'o');
-    const cmds = ['about', 'projects', 'skills', 'process', 'contact', 'hack', 'matrix', 'exit'];
-    const menu = () => say(cmds.map(x => `<button data-cmd="${x}">${x}</button>`).join(' '), 'menu');
-    menu();
-    let boost = 0, hist = [], hi = 0;
-    const RUN = {
-      help: menu, ls: () => RUN.projects(), '?': menu,
-      about: () => { show('about'); ABOUT.forEach(a => say(`${vE(a.k)}: <b>${vE(a.t)}</b>`)) },
-      projects: () => { show('files'); PROJECTS.forEach((p, i) => say(`[${i + 1}] ${vLink(p, '', vE(p.title))} — ${vE(p.cat)}`)); say(L('open 1 — открыть в новой вкладке', 'open 1 — open in a new tab'), 'm') },
-      open: a => { const p = PROJECTS[(parseInt(a) || 1) - 1]; if (!p) return say(L('такого проекта нет', 'no such project'), 'e'); say(L('открываю ', 'opening ') + vE(p.title) + '…'); open(p.link, '_blank', 'noopener') },
-      skills: () => { show('mon'); SERVICES.forEach(s => { const n = Math.round(s.lvl / 5); say('█'.repeat(n) + '░'.repeat(20 - n) + ` ${s.lvl}% ${vE(s.title)}`) }) },
-      process: () => { show('plan'); STEPS.forEach((s, i) => say(`${i + 1}. <b>${vE(s.title)}</b> — ${vE(s.text)}`)) },
-      contact: () => { show('net'); ME.socials.forEach(s => say(`${vE(s.t)}: ${s.u ? `<a href="${vE(s.u)}" target="_blank" rel="noopener">${vE(s.u.replace(/^https?:\/\//, ''))}</a>` : vE(s.copy)}`)) },
-      whoami: () => say(vE(vName())), date: () => say(new Date().toLocaleString('ru-RU')), coffee: () => say(L('☕ готово. продуктивность +42%', '☕ done. productivity +42%'), 'b'),
-      sudo: () => say(L('ты и так root', 'you are already root'), 'b'), clear: () => { queue.length = 0; out.innerHTML = '' }, exit: () => switchSkin('classic'),
-      matrix: () => { boost = 1; say('wake up…', 'b') },
-      hack: () => { const names = ['firewall', 'proxy', 'mainframe']; names.forEach(n => say(`${n} <i class="hk-prog"><b></b></i>`, 'o', 900, d => requestAnimationFrame(() => requestAnimationFrame(() => d.querySelector('b').style.width = '100%')))); say(L('ACCESS GRANTED — шутка, это просто портфолио', 'ACCESS GRANTED — just kidding, it’s a portfolio'), 'b') },
-    };
-    const run = raw => { const [cmd, arg] = raw.trim().toLowerCase().split(/\s+/); if (!cmd) return; hist.push(raw); hi = hist.length; say('root@pirogov:~$ ' + vE(raw), 'c', 20); Object.hasOwn(RUN, cmd) ? RUN[cmd](arg) : say(L('не знаю команду «', 'unknown command “') + vE(cmd) + L('». help — список', '”. try help'), 'e') };
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { run(inp.value); inp.value = '' } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); hi = Math.max(0, Math.min(hist.length, hi + (e.key === 'ArrowUp' ? -1 : 1))); inp.value = hist[hi] || '' } });
-    out.addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) run(b.dataset.cmd) });
-
-    // --- фон: цифровой дождь; после команды matrix — в полную силу
-    let drops = []; const chars = '01アイウカキクサシスタチツナニ<>/{}';
-    const bg = vCanvas(root.querySelector('.hk-bg'), c, o => { drops = Array.from({ length: Math.ceil(o.W / 18) }, () => Math.random() * -60); o.g.fillStyle = '#020603'; o.g.fillRect(0, 0, o.W, o.H) });
-    const gr = vCanvas(root.querySelector('.hk-graph'), c), hst = Array.from({ length: 80 }, () => .4);
-    let acc = 0, ga = 0;
-    c.loop((t, dt) => {
-      acc += dt; ga += dt;
-      if (acc > 60) {
-        acc = 0; const g = bg.g; g.fillStyle = 'rgba(2,6,3,.13)'; g.fillRect(0, 0, bg.W, bg.H); g.font = "15px 'JetBrains Mono',monospace";
-        drops.forEach((y, i) => { if (!boost && i % 3) return; g.fillStyle = boost ? '#7dffa0' : 'rgba(80,190,110,.5)'; g.fillText(chars[Math.random() * chars.length | 0], i * 18, y * 18); drops[i] = y * 18 > bg.H && Math.random() > .96 ? 0 : y + 1 });
-        if (c.still) acc = -1e9;
+    const q = s => box.querySelector(s), root = q('.x-hk'), arts = [...box.querySelectorAll('.hk-sc')], nav = [...box.querySelectorAll('[data-go]')], inp = q('#hkIn'), log = q('#hkLog'), N = arts.length, P = PROJECTS.length;
+    // набор картинок-символов: 3 оттенка × 10 уровней яркости
+    const CH = ' .:-=+*#%@01ВЛАДИМРПОГ<>/{}[];$&?x', RAMP = 10, TINT = [[104, 255, 148], [236, 255, 240], [255, 176, 72]];
+    let cw = 9, ch = 15, cols = 0, rows = 0, dpr = 1, atlas, tgt, cur, seed, tone, cv = q('.hk-cv'), g = cv.getContext('2d', { alpha: false }), W = 0, H = 0, s = -1, region = null, waves = [], mx = -999, my = -999, rain = 0, glitch = 0, since = 0;
+    const imgs = PROJECTS.map(p => { const i = new Image(); i.src = p.image || ''; i.onload = () => c.alive && build(); return i });
+    const mkAtlas = () => { atlas = document.createElement('canvas'); atlas.width = Math.ceil(cw * dpr) * CH.length; atlas.height = Math.ceil(ch * dpr) * 30; const a = atlas.getContext('2d'); a.textBaseline = 'middle'; a.textAlign = 'center'; a.font = `700 ${ch * .86 * dpr}px 'JetBrains Mono',monospace`; const w = Math.ceil(cw * dpr), h = Math.ceil(ch * dpr); for (let t = 0; t < 3; t++)for (let l = 0; l < 10; l++) { const k = .16 + l / 9 * .84; a.fillStyle = `rgb(${TINT[t].map(v => v * k | 0)})`;[...CH].forEach((x, i) => a.fillText(x, (i + .5) * w, (t * 10 + l + .5) * h)) } };
+    const size = () => { W = root.clientWidth; H = root.clientHeight; dpr = Math.min(1.5, devicePixelRatio || 1); const ph = c.phone(); cw = ph ? 5 : W > 1800 ? 9 : 7; ch = ph ? 8 : W > 1800 ? 15 : 12; cols = Math.ceil(W / cw); rows = Math.ceil(H / ch); cv.width = W * dpr; cv.height = H * dpr; const n = cols * rows; tgt = new Float32Array(n); cur = new Float32Array(n); tone = new Uint8Array(n); seed = Uint8Array.from({ length: n }, () => Math.random() * 255); mkAtlas(); build() };
+    // надпись → карта яркости
+    const pic = fn => { const k = document.createElement('canvas'); k.width = cols; k.height = rows; const x = k.getContext('2d', { willReadFrequently: true }); fn(x); return x.getImageData(0, 0, cols, rows).data };
+    const words = (x, lines, x0, x1, y0, y1) => { const a = cw / ch, wc = x1 - x0; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.font = "100px 'Dela Gothic One','Inter Tight',sans-serif"; const mw = Math.max(...lines.map(l => x.measureText(l).width)), hh = (y1 - y0) / lines.length, f = Math.min(wc / mw, hh / a / 88), fy = Math.min(hh / 100, f * a * 2.1); lines.forEach((l, i) => { x.save(); x.translate((x0 + x1) / 2, y0 + hh * (i + .5) + 36 * fy); x.scale(f, fy); x.fillText(l, 0, 0); x.restore() }) };
+    const build = () => {
+      if (!tgt || s < 0) return; tgt.fill(0); tone.fill(0); region = null; const ph = c.phone(), x0 = ph ? 1 : Math.round(cols * .44), x1 = cols - (ph ? 1 : 4), y0 = ph ? 3 : 4, y1 = ph ? Math.round(rows * .36) : rows - Math.round(150 / ch), fill = d => { for (let i = 0; i < tgt.length; i++)tgt[i] = d[i * 4] / 255 };
+      if (s === 0) { fill(pic(x => words(x, vName().toUpperCase().split(' '), ph ? 1 : cols * .05, cols * (ph ? .99 : .95), ph ? rows * .12 : rows * .06, ph ? rows * .46 : rows * .66))) }
+      else if (s <= P) {
+        const im = imgs[s - 1]; if (!im.naturalWidth) return; const pw = (x1 - x0) * cw, r = im.naturalWidth / im.naturalHeight, w = x1 - x0, h = Math.min(y1 - y0, Math.round(pw / r / ch)), yy = ph ? y0 : Math.round((y1 - h) / 2) + 1; region = { x: x0 * cw, y: yy * ch, w: w * cw, h: h * ch, im }; const sh = h * ch / (w * cw) * im.naturalWidth;
+        const d = pic(x => x.drawImage(im, 0, 0, im.naturalWidth, Math.min(im.naturalHeight, sh), x0, yy, w, h)), v = []; for (let y = yy; y < yy + h; y++)for (let x = x0; x < x1; x++)v.push(Math.max(d[(y * cols + x) * 4], d[(y * cols + x) * 4 + 1])); v.sort((a, b) => a - b); const lo = v[v.length * .3 | 0], hi = Math.max(lo + 24, v[v.length * .985 | 0]);
+        for (let y = yy; y < yy + h; y++)for (let x = x0; x < x1; x++) { const i = y * cols + x, l = Math.max(d[i * 4], d[i * 4 + 1]); tgt[i] = .13 + .87 * Math.pow(Math.max(0, Math.min(1, (l - lo) / (hi - lo))), .7); if (d[i * 4] > d[i * 4 + 2] * 1.7 && d[i * 4] > 60) tone[i] = 2 }
+      } else {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = Math.min((x1 - x0) * cw, (y1 - y0) * ch) / 2;
+        if (s === P + 1) for (let y = y0; y < y1; y++)for (let x = x0; x < x1; x++) { const u = (x - cx) * cw / R, v = (y - cy) * ch / R, e = (u / .74) ** 2 + v * v; if (e > 1) continue; const w = Math.sin(u * 4 + v * 2) * .09 + Math.sin(v * 5 - u * 3) * .07, d = v > .12 ? Math.hypot(u * (1 - v * .35), (v - .1) * .42) : Math.hypot(u, (v - .1) * 1.02), z = Math.sin((d + w) * R / (ph ? 3.4 : 6.6)); tgt[y * cols + x] = z > -.1 ? (.45 + z * .5) * Math.min(1, (1 - e) * 7) : 0 }
+        if (s === P + 2) fill(pic(x => words(x, SERVICES.map(k => String(k.lvl)), x0, x1, y0, y1)));
+        if (s === P + 4) fill(pic(x => words(x, ['@'], x0, x1, y0, y1)));
       }
-      if (ga > 110) {
-        ga = 0; hst.push(Math.max(.1, Math.min(.95, hst[hst.length - 1] + (Math.random() - .5) * .22))); hst.shift(); const g = gr.g; g.clearRect(0, 0, gr.W, gr.H); g.beginPath();
-        hst.forEach((v, i) => g.lineTo(i / 79 * gr.W, gr.H - v * gr.H)); g.strokeStyle = '#7dffa0'; g.lineWidth = 1.5; g.stroke(); g.lineTo(gr.W, gr.H); g.lineTo(0, gr.H); g.fillStyle = 'rgba(125,255,160,.1)'; g.fill();
+    };
+    // сцены, которые движутся сами
+    const tunnel = (x, y, t) => { const ph = c.phone(), u = (x - cols * (ph ? .5 : .72)) * cw, v = (y - rows * (ph ? .19 : .44)) * ch, m = Math.max(Math.abs(u) * .72, Math.abs(v)) + 3; if (!ph && x < cols * .43 || ph && y > rows * .37) return 0; const z = Math.log(m) * 2.6 - t * .0011, f = z - Math.floor(z), e = Math.abs(Math.abs(u) * .72 - Math.abs(v)) < 7 ? .9 : 0; return Math.min(1, m / 120) * (ph ? 1 : Math.min(1, (x / cols - .43) * 9)) * Math.max(f < .2 ? 1 - f * 2 : .07, e) };
+    const go = (i, quiet) => { i = (i + N) % N; if (i === s) return; s = i; since = 0; build(); arts.forEach((a, k) => { a.classList.toggle('on', k === i); a.inert = k !== i }); nav.forEach((b, k) => b.classList.toggle('on', k === i)); const b = nav[i]; b.parentNode.scrollTo({ left: b.offsetLeft - 90, behavior: 'smooth' }); waves.push({ x: W * .5, y: H * .5, t: 0 }); if (!quiet && document.activeElement !== inp) { const cmd = 'cat ' + b.textContent;[...cmd].forEach((_, n) => c.wait(() => inp.placeholder = cmd.slice(0, n + 1), n * 34)) } };
+    nav.forEach((b, i) => b.onclick = () => go(i));
+    const say = (t, k = '') => { const d = document.createElement('div'); d.className = k; d.innerHTML = t; log.appendChild(d); while (log.children.length > 5) log.firstChild.remove(); clearTimeout(say.t); say.t = setTimeout(() => c.alive && (log.innerHTML = ''), 9000) };
+    const names = nav.map(b => b.textContent), RUN = {
+      help: () => say(names.concat(['hack', 'matrix', 'coffee', 'exit']).map(n => `<button data-cmd="${n}">${n}</button>`).join(' ')),
+      hack: () => { glitch = 1; for (let i = 0; i < 6; i++)c.wait(() => waves.push({ x: Math.random() * W, y: Math.random() * H, t: 0 }), i * 160); ['firewall… ok', 'proxy… ok', 'mainframe… ok'].forEach((x, i) => c.wait(() => say(x), i * 450)); c.wait(() => say(L('ДОСТУП ПОЛУЧЕН. Шутка, это просто портфолио', 'ACCESS GRANTED. Just kidding, it’s a portfolio'), 'hot'), 1500) },
+      matrix: () => { rain = 1; say(L('проснись…', 'wake up…'), 'hot'); c.wait(() => rain = 0, 8000) }, coffee: () => say(L('☕ готово, продуктивность +42%', '☕ done, productivity +42%'), 'hot'), sudo: () => say(L('ты и так root', 'you are already root')), whoami: () => say(vE(vName())), clear: () => log.innerHTML = '', exit: () => switchSkin('classic'),
+      about: () => go(P + 1), projects: () => go(1), work: () => go(1), ls: () => say(names.join('  ')), process: () => go(P + 3), open: a => { const p = PROJECTS[(parseInt(a) || (s >= 1 && s <= P ? s : 1)) - 1]; p ? open(p.link, '_blank', 'noopener') : say(L('нет такого проекта', 'no such project'), 'err') }
+    };
+    const run = raw => { let [a, b] = raw.trim().toLowerCase().split(/\s+/); if (!a) return; if ((a === 'cat' || a === 'cd') && b) a = b; const i = names.indexOf(a); if (Object.hasOwn(RUN, a) && !(a === 'open' && !b)) RUN[a](b); else if (i >= 0) go(i, true); else if (a === 'open') go(1, true); else say(L('не знаю такой команды, попробуй help', 'unknown command, try help'), 'err') };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { run(inp.value); inp.value = '' } });
+    log.addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) run(b.dataset.cmd) });
+    c.on(window, 'keydown', e => { if (e.target.closest?.('input')) return; if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(s + 1) } if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(s - 1) } });
+    let lock = 0; c.on(root, 'wheel', e => { const a = e.target.closest('.hk-sc'); if (a && a.scrollHeight > a.clientHeight + 4) return; e.preventDefault(); const n = performance.now(); if (n < lock || Math.abs(e.deltaY) < 8) return; lock = n + 800; go(s + Math.sign(e.deltaY)) }, { passive: false });
+    c.on(window, 'pointermove', e => { mx = e.clientX; my = e.clientY }); c.on(cv, 'pointerdown', e => { mx = e.clientX; my = e.clientY; waves.push({ x: mx, y: my, t: 0 }) });
+    let tx = null; c.on(root, 'touchstart', e => { tx = e.target.closest('.hk-bot') ? null : [e.touches[0].clientX, e.touches[0].clientY] }, { passive: true }); c.on(root, 'touchend', e => { if (!tx) return; const x = e.changedTouches[0].clientX - tx[0], y = e.changedTouches[0].clientY - tx[1]; if (Math.abs(x) > 55 && Math.abs(x) > Math.abs(y) * 1.4) go(s - Math.sign(x)); tx = null });
+    let acc = 0; c.loop((t, dt) => {
+      acc += dt; since += dt; if (acc < 30) return; const k = acc; acc = 0; waves.forEach(w => w.t += k); waves = waves.filter(w => w.t < 1700); if (glitch > 0) glitch -= k / 1500;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#030806'; g.fillRect(0, 0, cv.width, cv.height); const aw = Math.ceil(cw * dpr), ah = Math.ceil(ch * dpr), ph = c.phone(), tun = s === P + 3, img = s >= 1 && s <= P, fp = s === P + 1, scan = (t / 2600 % 1.25) * rows, f = 1 - Math.pow(.8, k / 16.7), still = c.still;
+      for (let y = 0; y < rows; y++) {
+        const gl = glitch > 0 && Math.sin(y * 12.9 + (t / 70 | 0) * 7.1) > .72 ? (Math.sin(y * 3 + t) * 14 | 0) : 0;
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x; let sx = x, sy = y, add = 0; const X = (x + .5) * cw, Y = (y + .5) * ch;
+          for (const w of waves) { const dx = X - w.x, dy = Y - w.y, d = Math.sqrt(dx * dx + dy * dy), e = d - w.t * .75; if (e > -70 && e < 12) { const a = (1 - w.t / 1700) * (1 - Math.abs(e + 29) / 41); sx -= dx / (d + 1) * a * 5 | 0; sy -= dy / (d + 1) * a * 3 | 0; add += a * .22 } }
+          sx += gl; const j = sx < 0 || sy < 0 || sx >= cols || sy >= rows ? -1 : sy * cols + sx; let v = j < 0 ? 0 : tun ? tunnel(sx, sy, still ? 0 : t) : tgt[j]; const sd = seed[i];
+          const md = (X - mx) ** 2 + (Y - my) ** 2; if (md < 12000 && !img) add += (1 - md / 12000) * .28;
+          if (fp && v && Math.abs(y - scan) < 1.5) v = 1; if (!v && !still) { const n = Math.sin(x * .11 + t * .0004) + Math.sin(y * .19 - t * .0003 + x * .03) + Math.sin((x + y) * .07 + t * .0002); if (n > 1.35) add += (n - 1.35) * (s === 0 ? .2 : ph || x > cols * .46 ? .13 : 0) }
+          if (rain) { const sp = 4 + (sd0(x) % 7), hd = (t * .001 * sp * 3 + sd0(x) * 3) % (rows * 1.6), q2 = hd - y; v = q2 >= 0 && q2 < 18 ? 1 - q2 / 18 : v * .15 }
+          const old = cur[i]; cur[i] += (v - old) * f * (.35 + (sd & 63) / 64); let b = cur[i] + add; if (b < .06) continue; const mov = Math.abs(v - old) > .12 || add > .12; let gi; if (img && !mov) gi = Math.min(9, 1 + b * 8.6 | 0); else gi = mov || rain ? RAMP + (Math.random() * (CH.length - RAMP) | 0) : RAMP + ((sd + (t / (700 + sd * 14) | 0) * 7) % (CH.length - RAMP)); b = Math.min(1, b); const tn = add > .16 || fp && Math.abs(y - scan) < 1.5 ? 1 : j < 0 ? 0 : tone[j];
+          g.drawImage(atlas, gi * aw, (tn * 10 + (b * 9.99 | 0)) * ah, aw, ah, x * cw * dpr | 0, y * ch * dpr | 0, aw, ah);
+        }
       }
+      // линза: под курсором символы превращаются в настоящий скриншот
+      if (region && since > 700) { let lx = mx, ly = my; const R = region, ins = lx > R.x - 60 && lx < R.x + R.w + 60 && ly > R.y - 60 && ly < R.y + R.h + 60; if (!ins || ph) { lx = R.x + R.w * (.5 + Math.sin(t / 1900) * .34); ly = R.y + R.h * (.5 + Math.sin(t / 1300) * .28) } const r = ph ? 58 : 125; g.save(); g.scale(dpr, dpr); g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip(); g.beginPath(); g.arc(lx, ly, r, 0, 7); g.clip(); const sw = R.im.naturalWidth; g.fillStyle = '#000'; g.fillRect(R.x, R.y, R.w, R.h); g.drawImage(R.im, 0, 0, sw, Math.min(R.im.naturalHeight, R.h / R.w * sw), R.x, R.y, R.w, R.h); g.lineWidth = 3; g.strokeStyle = '#68ff94'; g.beginPath(); g.arc(lx, ly, r - 1.5, 0, 7); g.stroke(); g.restore() }
     });
-    c.every(() => { if (boost) boost = 0 }, 9000);
+    function sd0(x) { return seed[x] }
+    size(); let rt; c.on(window, 'resize', () => { clearTimeout(rt); rt = setTimeout(() => c.alive && size(), 180) }); go(0, true);
+    document.fonts && Promise.all([document.fonts.load("40px 'Dela Gothic One'", 'ВП@9'), document.fonts.load("700 14px 'JetBrains Mono'", 'ВП@9')]).then(() => { if (c.alive) { mkAtlas(); build() } }).catch(() => { }); c.wait(() => { mkAtlas(); build() }, 1500);
   }
 };
 
